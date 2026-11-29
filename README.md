@@ -2,7 +2,7 @@
 
 替餐廳、動漫……任何東西打分數，系統會依分數自動排名，還能把你的評分榜分享出去，跟朋友比一比。
 
-**網站：** https://juangsophia.github.io/my-ranking/
+**網站：** https://zaiyew.github.io/my-ranking/
 
 ## 怎麼使用
 
