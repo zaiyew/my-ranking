@@ -33,6 +33,10 @@
 - `users/<使用者uid>` → `{ cats, items, displayName, sync, rev }`：個人資料，只有本人能讀寫。`rev` 是最後修改時間，用來判斷哪一邊較新。
 - `shared/<使用者uid>` → `{ name, ts, cats: { <分類id>: { name, criteria, tiers, items: [{n, s, d}] } } }`：分享出去的評分榜，所有人可讀。
 - `usernames/<小寫名稱>` → `{ uid, name }`（用文件 ID 保證名稱不重複）
+- `friendReqs/<送出者uid>_<接收者uid>` → `{ from, to, fromName, ts }`：好友請求，只有雙方讀得到；雙方都能刪除（取消／拒絕）。
+- `friendships/<兩個uid排序後用 _ 連接>` → `{ users: [uidA, uidB], ts }`：好友關係。規則要求建立時必須已有「對方寄給我」的請求，所以無法單方面加人；接受請求時用 batch 同時建立關係並刪除請求。
+- `friendShared/<使用者uid>` → 結構同 `shared`，但只有本人和好友讀得到（規則用 `exists(friendships/…)` 判斷）。因為規則依賴好友關係，前端是「對每位好友各自 watch 一份文件」，不能整個集合查詢。
+- 分類上的旗標：`cat.shared`＝分享到全網、`cat.fshared`＝分享給好友（隨個人資料一起同步）；`state.fsync` 記錄這台裝置用過好友分享，取消分享時才會把好友文件清空。
 
 ## 個人資料同步規則（index.html）
 - 登入後監聽 `users/<uid>`，本機另存一份在 localStorage（含 `rev`、`cloudUid`）。
