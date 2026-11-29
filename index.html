@@ -274,6 +274,26 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
 .iconbtn svg{width:22px;height:22px}
 .iconbtn:hover,.iconbtn:focus-visible{background:var(--acc-hover);border-color:var(--acc-hover);color:#0a0a0a}
 .cact .dd{display:inline-block}
+details.board{color:var(--ink)}
+/* 滑鼠移到分類上：輕輕往上跳一下（緩動曲線同 riotgames.com）；::after 補 4px 感應區，避免游標在卡片底緣時抖動 */
+details.board{position:relative;transition:transform .45s var(--ease-riot),border-color .45s var(--ease-riot),box-shadow .45s var(--ease-riot)}
+details.board::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px}
+details.board:hover{transform:translateY(-3px);border-color:var(--acc-hover);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+details.board:active{transform:translateY(-1px);transition-duration:.1s}
+@media (prefers-reduced-motion:reduce){details.board{transition:none}details.board:hover,details.board:active{transform:none}}
+body.calm details.board{transition:none}
+body.calm details.board:hover{transform:none}
+/* 分類人：感應範圍只有名字那麼寬 */
+button.oowner{justify-self:start;max-width:100%}
+.tabs{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.tcount{color:var(--soft);font-size:.95rem;font-weight:700}
+.chip{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.85rem;font-weight:700;border:1px solid var(--line);white-space:nowrap}
+.chip.on{background:rgba(94,224,138,.14);border-color:#5ee08a;color:#5ee08a}
+.chip.off{color:var(--mute)}
+.chip.on.friend{background:rgba(90,169,255,.14);border-color:#5aa9ff;color:#5aa9ff}
+#shareMenu .ddi.go-all{color:#5ee08a;background:rgba(94,224,138,.12)}
+#shareMenu .ddi.go-friend{color:#5aa9ff;background:rgba(90,169,255,.12)}
+#shareMenu .ddi.go-all:hover,#shareMenu .ddi.go-friend:hover,#shareMenu .ddi.go-all:focus-visible,#shareMenu .ddi.go-friend:focus-visible{color:#0a0a0a}
 html.egg-shaking{overflow-x:hidden}
 #egg67{position:fixed;left:0;right:0;top:50%;z-index:99999;pointer-events:none;text-align:center;font-weight:900;line-height:1;font-size:min(42vw,360px);transform:translateY(-50%);color:var(--acc,#ff5a3c);text-shadow:0 8px 40px rgba(0,0,0,.35);opacity:0}
 </style>
@@ -308,7 +328,7 @@ html.egg-shaking{overflow-x:hidden}
       <div>
         <h1>我的<br>評分榜</h1>
         <p class="tag">每個分數都是一張海報。打分、排名，再跟朋友比一比。</p>
-        <a class="cta" href="#mine" id="ctaGo">進場看排行 ↘</a>
+        <a class="cta" href="#global" id="ctaGo">查看全網評分榜 ↘</a>
       </div>
       <div class="herotop" id="heroTop" aria-live="polite"></div>
     </section>
@@ -332,6 +352,7 @@ html.egg-shaking{overflow-x:hidden}
           <ul class="ddmenu" id="shareMenu" role="menu" hidden>
             <li><button class="ddi" id="shareBtn" role="menuitem" hidden>分享到全網</button></li>
             <li><button class="ddi" id="shareFBtn" role="menuitem" hidden>分享給好友</button></li>
+            <li><button class="ddi" id="shareStopBtn" role="menuitem" hidden>停止分享</button></li>
             <li><button class="ddi" id="shareImgBtn" role="menuitem">分享圖片</button></li>
           </ul>
         </div>
@@ -510,6 +531,14 @@ html.egg-shaking{overflow-x:hidden}
       ul.appendChild(li); wrap.appendChild(ul);
     }
     t.appendChild(wrap);
+    // 類別選單右邊：項目數量 + 是否已分享
+    var cc = current==="all" ? null : catById(current);
+    var n = cc ? state.items.filter(function(i){ return i.cat===cc.id; }).length : state.items.length;
+    t.appendChild(el("span","tcount", n + " 個項目"));
+    if(cc){
+      var scope = cc.shared ? "全網" : (cc.fshared ? "好友" : "");
+      t.appendChild(el("span","chip " + (scope ? "on" : "off") + (scope==="好友" ? " friend" : ""), "分享範圍：" + (scope || "未分享")));
+    }
   }
 
   function fitDock(){
@@ -535,14 +564,12 @@ html.egg-shaking{overflow-x:hidden}
     box.hidden = false;
     var c = catById(current);
     if(document.activeElement !== $("criteria")) $("criteria").value = c ? c.criteria : "";
-    var sb = $("shareBtn"), fb = $("shareFBtn"); sb.hidden = fb.hidden = !dbh || !c;
-    if(c){
-      sb.textContent = !myId ? "登入後分享到全網" : (c.shared ? "停止分享到全網" : "分享到全網");
-      fb.textContent = !myId ? "登入後分享給好友" : (c.fshared ? "停止分享給好友" : "分享給好友");
-    }
+    // 四個選項固定不變：分享到全網（綠）、分享給好友（藍）、停止分享、分享圖片
+    $("shareBtn").className = "ddi go-all"; $("shareFBtn").className = "ddi go-friend";
+    $("shareBtn").hidden = $("shareFBtn").hidden = $("shareStopBtn").hidden = !dbh || !c;
     var msg = [];
-    if(c && c.shared) msg.push("已分享到全網：所有人都能在「全網評分榜」看到你的用戶名稱和這個分類的項目");
-    if(c && c.fshared) msg.push("已分享給好友：只有你的好友能在「好友評分榜」看到這個分類");
+    if(c && c.shared) msg.push("已分享到全網：所有人（包含你的好友）都能在「全網評分榜」看到你的用戶名稱和這個分類的項目");
+    else if(c && c.fshared) msg.push("已分享給好友：只有你的好友能在「好友評分榜」看到這個分類");
     $("shareMsg").textContent = msg.join("；");
   }
 
@@ -748,7 +775,7 @@ html.egg-shaking{overflow-x:hidden}
   function buildShared(flag){
     var out = {}; flag = flag || "shared";
     state.cats.forEach(function(c){
-      if(!c[flag]) return;
+      if(!(flag==="fshared" ? (c.fshared || c.shared) : c[flag])) return;
       out[c.id] = {name:c.name, criteria:c.criteria||"", tiers:Array.isArray(c.tiers)?c.tiers:null, items:state.items.filter(function(i){return i.cat===c.id && i.score!=null;}).map(function(i){ return {n:i.name, s:i.score, d:i.note||""}; })};
     });
     return out;
@@ -759,7 +786,7 @@ html.egg-shaking{overflow-x:hidden}
     };
     var jobs = [dbh.save(myId, {name:displayName(), cats:buildShared("shared"), ts:Date.now()}).catch(fail)];
     // 只有用過「分享給好友」才會寫好友專用文件（取消分享時也要寫一次，把內容清空）
-    if(dbh.saveFriendBoard && (state.fsync || state.cats.some(function(c){ return c.fshared; }))){
+    if(dbh.saveFriendBoard && (state.fsync || state.cats.some(function(c){ return c.fshared || c.shared; }))){
       jobs.push(dbh.saveFriendBoard(myId, {name:displayName(), cats:buildShared("fshared"), ts:Date.now()}).catch(fail));
     }
     return Promise.all(jobs);
@@ -782,8 +809,8 @@ html.egg-shaking{overflow-x:hidden}
     });
     boards.sort(function(a,b){ return (a.isMe?0:1)-(b.isMe?0:1); });
     drawBoards(box, boards, {
-      empty:"還沒有人分享評分榜。在自己的分類按「分享」→「分享到全網」，或把網址傳給朋友請他們分享。",
-      hint:"按一下展開排行。你自己分享的分類也會列在這裡；名稱相同的項目會一併顯示你的分數，方便比較。"});
+      empty:"還沒有人分享評分榜。到「我的評分榜」選一個分類，按「分享」→「分享到全網」，就會出現在這裡。",
+      hint:"這裡是所有人分享的評分榜。點一下展開排名，點分類人可以看他的評分概況；遇到同名的品項，會顯示你自己的分數方便比較。"});
   }
   // 畫出一串評分榜（全網評分榜與好友評分榜共用）
   function drawBoards(box, boards, o){
@@ -1010,6 +1037,12 @@ html.egg-shaking{overflow-x:hidden}
     if(friendErrMsg) fb.appendChild(el("p","err",friendErrMsg));
     if(!dbh.watchFriendships) fb.appendChild(el("p","err","網站上的 cloud.js 還是舊版，好友功能無法使用。請把新的 cloud.js 上傳到 GitHub，等一兩分鐘後按 Ctrl+F5 重新整理。"));
     var boards = [];
+    // 自己分享給好友（或全網）的分類也列在這裡，排在最前面
+    var mineCs = buildShared("fshared"), mineName = displayName() + "（我）";
+    Object.keys(mineCs).forEach(function(k){
+      var c = mineCs[k];
+      boards.push({key:"f:"+myId+"/"+k, uid:myId, owner:mineName, isMe:true, name:String(c.name), criteria:c.criteria||"", tiers:cleanTiers(c.tiers), items:c.items, pdata:{name:mineName, cats:mineCs}});
+    });
     friendships.forEach(function(f){
       f.users.forEach(function(u){
         if(u===myId) return;
@@ -1022,8 +1055,8 @@ html.egg-shaking{overflow-x:hidden}
       });
     });
     drawBoards(fb, boards, {
-      empty: friendships.length ? "好友還沒有分享評分榜給你。請他在自己的分類按「分享」→「分享給好友」。" : "你還沒有好友。在下方「好友名單」搜尋用戶名稱加好友，或到全網評分榜點用戶名稱，按右邊的加好友圖示。",
-      hint: "只有你和這些好友看得到這些評分榜。按一下展開排行；名稱相同的項目會一併顯示你的分數。"});
+      empty: friendships.length ? "好友還沒有分享評分榜。請他在自己的分類按「分享」→「分享給好友」。" : "你還沒有好友。到下方的好友名單搜尋用戶名稱，或在全網評分榜點用戶名稱旁的加好友圖示。",
+      hint:"這裡是你和好友分享的評分榜，只有你們看得到。點一下展開排名；遇到同名的品項，會顯示你自己的分數方便比較。"});
     if(reqIn.length){
       fl.appendChild(el("p","fgroup","收到的好友請求"));
       reqIn.forEach(function(r){
@@ -1370,7 +1403,8 @@ html.egg-shaking{overflow-x:hidden}
     });
   }
 
-  function render(){ renderHero(); renderAcct(); renderTabs(); renderForm(); renderCriteria(); renderTiers(); renderList(); renderOthers(); renderFriends(); }
+  function normalizeShare(){ state.cats.forEach(function(c){ if(c.shared && !c.fshared){ c.fshared = true; state.fsync = true; } }); }
+  function render(){ normalizeShare(); renderHero(); renderAcct(); renderTabs(); renderForm(); renderCriteria(); renderTiers(); renderList(); renderOthers(); renderFriends(); }
 
   function resetForm(){
     editingId = null; $("name").value=""; $("score").value=""; $("note").value="";
@@ -1417,17 +1451,21 @@ html.egg-shaking{overflow-x:hidden}
     }catch(e){ $("ioMsg").className = "err"; $("ioMsg").textContent = "格式不正確，請貼上先前產生的備份文字。"; }
   };
 
-  function shareToggle(flag){
+  // mode：all＝全網（好友也看得到）、friends＝只給好友、none＝停止分享
+  function setShare(mode){
     var c = catById(current); if(!c) return;
     if(!myId){ dbh.signIn().catch(function(){}); return; }
-    if(!c[flag] && dbh.changeName && !hasClaim()){
+    if(mode!=="none" && dbh.changeName && !hasClaim()){
       var nn = displayName(), er = validName(nn) || (nameTaken(nn) ? "「" + nn + "」已有人使用，請換一個名稱。" : "");
       if(er){ needRename(er, true); return; }
     }
-    c[flag] = !c[flag]; state.sync = true; if(flag==="fshared") state.fsync = true; save(); render();
+    c.shared = mode==="all"; c.fshared = mode!=="none";   // 全網一定包含好友；在全網時按「分享給好友」就改成只給好友
+    state.sync = true; state.fsync = true;
+    save(); render();
   }
-  $("shareBtn").onclick = function(){ shareToggle("shared"); };
-  $("shareFBtn").onclick = function(){ shareToggle("fshared"); };
+  $("shareBtn").onclick = function(){ setShare("all"); };
+  $("shareFBtn").onclick = function(){ setShare("friends"); };
+  $("shareStopBtn").onclick = function(){ setShare("none"); };
   function closeShareMenu(){ shareMenuOpen = false; $("shareMenu").hidden = true; $("shareMenuBtn").setAttribute("aria-expanded","false"); }
   $("shareMenuBtn").onclick = function(e){
     e.stopPropagation();
@@ -1566,7 +1604,6 @@ html.egg-shaking{overflow-x:hidden}
     renderForm(); window.scrollTo(0,0);
   }
   window.addEventListener("hashchange", route);
-  $("ctaGo").onclick = function(e){ e.preventDefault(); $("tabs").scrollIntoView({behavior:"smooth", block:"start"}); };
   $("toTopBtn").onclick = function(){ window.scrollTo({top:0, behavior:"smooth"}); };
   document.addEventListener("mousemove", function(e){
     var d = $("dock");
