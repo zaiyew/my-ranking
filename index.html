@@ -203,6 +203,11 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
 .plist .pn{font-size:1.5rem;line-height:1.3}
 .plist .pc{font-size:1rem}
 .pgroup{font-size:1.1rem}
+
+.oname{font-size:1.6rem;line-height:1.2}
+.gtools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.gtools .smallnote{color:var(--soft);font-size:.92rem;flex:1;min-width:220px}
+@media (max-width:700px){.oname{font-size:1.25rem}}
 </style>
 </head>
 <body>
@@ -264,6 +269,10 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
   <section class="page" id="pg-global" hidden>
     <div class="mainw">
       <h2 class="ptitle">全網評分榜</h2>
+      <div class="gtools" id="gtools" hidden>
+        <button class="btn primary" id="importAllBtn">匯入評分項目</button>
+        <span class="smallnote" id="importMsg">把其他人所有的評分項目，以還沒評分的樣子匯入到「我的評分榜」，再慢慢替它們打分數。</span>
+      </div>
       <div id="globalBox"></div>
     </div>
   </section>
@@ -334,7 +343,7 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
 (function(){
   var KEY = "my-ranking-v1";
   var state = null, current = "all", editingId = null, addingCat = false, pendingDelete = null;
-  var dbh = null, myId = null, myName = "", globalDocs = null, globalErr = "", gCat = "", gToken = 0, syncTimer = null, lastShown = [], openBoards = {}, tierOpen = false, editingName = false, catMenuOpen = false, acctMenuOpen = false, nameCancel = false, page = "mine", addOpen = false, shareUrl = null, shareFile = null;
+  var dbh = null, myId = null, myName = "", globalDocs = null, globalErr = "", gCat = "", gToken = 0, syncTimer = null, lastShown = [], openBoards = {}, tierOpen = false, editingName = false, catMenuOpen = false, acctMenuOpen = false, nameCancel = false, page = "mine", addOpen = false, shareUrl = null, shareFile = null, othersBoards = [];
 
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
   function defaults(){
@@ -544,7 +553,7 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
 
   function el(t,c,x){ var e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; }
   function renderOthers(){
-    var box = $("globalBox"); box.replaceChildren();
+    var box = $("globalBox"); box.replaceChildren(); $("gtools").hidden = true;
     if(!dbh){ box.appendChild(el("p","hint","連上雲端後，大家分享的評分榜會顯示在這裡。尚未設定 Firebase 時，這一區不會有內容。")); return; }
     if(globalDocs===null){ box.appendChild(el("p","hint", globalErr || "載入中…")); return; }
     if(globalErr) box.appendChild(el("p","hint",globalErr));
@@ -558,6 +567,8 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
       });
     });
     boards.sort(function(a,b){ return (a.isMe?0:1)-(b.isMe?0:1); });
+    othersBoards = boards.filter(function(b){ return !b.isMe; });
+    $("gtools").hidden = !othersBoards.length;
     if(!boards.length){ box.appendChild(el("div","empty","還沒有人分享評分榜。在自己的分類按「分享到全網」，或把網址傳給朋友請他們分享。")); return; }
     box.appendChild(el("p","hint","按一下展開排行。你自己分享的分類也會列在這裡；名稱相同的項目會一併顯示你的分數，方便比較。"));
     var head = el("div","oh");
@@ -603,13 +614,14 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
     });
   }
 
-  function importBoard(b, items){
+  // 把一個別人的評分榜轉成我的分類（名稱 + 評分標準 + 未評分的品項）
+  function importCore(b, items){
     var names = [], seen = {};
     items.forEach(function(i){
       var n = String(i.n).trim(), k = n.toLowerCase();
       if(n && !seen[k]){ seen[k] = 1; names.push(n); }
     });
-    if(!names.length) return;
+    if(!names.length) return null;
     var cat = state.cats.find(function(c){ return c.src===b.key; });
     if(!cat){
       var nm = b.name;
@@ -623,11 +635,33 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
     names.forEach(function(n){
       if(!have[n.toLowerCase()]){ state.items.push({id:uid(), cat:cat.id, name:n, score:null, note:"", ts:Date.now()}); added++; }
     });
-    current = cat.id; addOpen = false; save();
+    return {cat:cat, added:added};
+  }
+  function importBoard(b, items){
+    var r = importCore(b, items);
+    if(!r) return;
+    current = r.cat.id; addOpen = false; save();
+    location.hash = "#mine"; route(); render();
+    $("shareMsg").textContent = r.added
+      ? "已匯入「" + r.cat.name + "」的 " + r.added + " 個品項與評分標準，請在「待評分」替它們打分數。"
+      : "這個評分榜的品項你都已經匯入過了。";
+  }
+  function importAll(){
+    var cats = 0, added = 0, target = null, first = null;
+    othersBoards.forEach(function(b){
+      var items = b.items.filter(function(i){ return i && i.n!=null; });
+      var r = importCore(b, items);
+      if(!r) return;
+      if(!first) first = r.cat;
+      if(r.added){ cats++; added += r.added; if(!target) target = r.cat; }
+    });
+    var go = target || first;
+    if(go) current = go.id;
+    addOpen = false; save();
     location.hash = "#mine"; route(); render();
     $("shareMsg").textContent = added
-      ? "已匯入「" + cat.name + "」的 " + added + " 個品項與評分標準，請在「待評分」替它們打分數。"
-      : "這個評分榜的品項你都已經匯入過了。";
+      ? "已匯入 " + cats + " 個評分榜、共 " + added + " 個項目（含評分標準），請在「待評分」替它們打分數；切換到「全部」可以一次看到所有待評分項目。"
+      : "其他人的評分項目你都已經匯入過了。";
   }
 
   function openProfile(uid){
@@ -1039,6 +1073,7 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
     openShare({title:c.name, criteria:c.criteria, owner:myId ? displayName() : "",
       items:items.map(function(i){ return {name:i.name, score:i.score, note:i.note||"", tier:tierFor(tl,i.score)}; })});
   };
+  $("importAllBtn").onclick = importAll;
   $("profileClose").onclick = function(){ $("profileDlg").close(); };
   $("profileDlg").onclick = function(e){ if(e.target===this) this.close(); };
   $("shareClose").onclick = function(){ $("shareDlg").close(); };
