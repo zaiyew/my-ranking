@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="每個分數都是一張海報。打分、排名，再跟朋友比一比。">
+<meta property="og:title" content="我的評分榜">
+<meta property="og:description" content="每個分數都是一張海報。打分、排名，再跟朋友比一比。">
+<title>我的評分榜</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#000;--s1:#101010;--s2:#1b1b1b;--line:#2b2b2b;--ink:#f6f4ef;--mute:#a3a39c;--acc:#ff4d2e;--gold:#ffc933;--silver:#c9ced6;--bronze:#d6894a;--danger:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+a{color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px}.skip:focus{left:12px;background:var(--acc);color:#000;padding:6px 12px;z-index:99;border-radius:6px}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 20px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-family:"Bricolage Grotesque","Noto Sans TC",sans-serif;font-weight:800;font-size:2.5rem;line-height:1;text-decoration:none}
+.links{display:flex;gap:18px;flex:1}
+.links a{color:var(--mute);text-decoration:none;font-size:.95rem}.links a:hover{color:var(--ink)}
+.acct{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--mute)}
+.hero{max-width:900px;margin:0 auto;padding:56px 20px 44px;display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:end}
+h1{font-weight:900;font-size:clamp(3.6rem,12vw,7.6rem);line-height:.95;margin:0;letter-spacing:-.03em}
+.tag{color:var(--mute);font-size:1.1rem;max-width:26ch;margin:20px 0 24px}
+.cta{display:inline-block;background:var(--acc);color:#0a0a0a;font-weight:700;padding:12px 24px;border-radius:999px;text-decoration:none}
+.herotop{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:24px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end}
+.hscore{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(4.2rem,13vw,6.8rem);line-height:.95;color:var(--gold);font-variant-numeric:tabular-nums}
+.hn{font-weight:900;font-size:1.6rem;line-height:1.25;word-break:break-word}
+.hs{color:var(--mute);font-size:.95rem}
+.ticker{overflow:hidden;background:var(--acc);color:#0a0a0a;font-weight:700;padding:9px 0;white-space:pre}
+.track{display:flex;width:max-content;animation:run 45s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+body.calm .track{animation:none}
+@media (prefers-reduced-motion:reduce){.track{animation:none}html{scroll-behavior:auto}}
+main{max-width:760px;margin:0 auto;padding:48px 16px 24px}
+h2{font-weight:900;font-size:2.2rem;line-height:1.15;margin:0 0 20px}
+h2.sec{margin-top:56px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:var(--s1);color:var(--ink);padding:7px 16px;border-radius:999px;font:inherit;cursor:pointer}
+.tab:hover{border-color:var(--mute)}
+.tab[aria-selected="true"]{background:var(--ink);color:#000;border-color:var(--ink);font-weight:700}
+.tab .n{opacity:.6;margin-left:6px;font-size:.85em}
+.tab.add{border-style:dashed;color:var(--mute)}
+.criteria{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.criteria label{font-size:.9rem;color:var(--mute);white-space:nowrap}
+.criteria input{flex:1;min-width:180px;background:transparent;border:0;border-bottom:1px dashed var(--mute);color:var(--ink);font:inherit;padding:2px 0;border-radius:0}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:24px}
+.target{margin:0 0 12px;font-weight:900;font-size:1.2rem}
+.hint{margin:0 0 12px;color:var(--mute);font-size:.92rem}
+.row{display:grid;grid-template-columns:1fr 110px;gap:10px;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+input,textarea{width:100%;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+textarea{resize:vertical;min-height:64px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--s2);color:var(--ink);padding:9px 18px;border-radius:999px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn.primary{background:var(--acc);color:#0a0a0a;border-color:var(--acc);font-weight:700}
+.btn.small{padding:3px 12px;font-size:.85rem}
+.btn.danger{color:var(--danger)}
+.err{color:var(--danger);font-size:.9rem;min-height:1.2em;margin:0 0 6px}
+.smallnote{font-size:.82rem;color:var(--mute)}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.tools input{flex:1;min-width:140px;border-radius:999px}
+.pick{background:var(--acc);color:#0a0a0a;font-weight:900;font-size:1.25rem;padding:14px 20px;border-radius:16px;margin-bottom:14px}
+ol{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:start;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:10px}
+.item.top1{box-shadow:inset 5px 0 0 var(--gold)}
+.item.top2{box-shadow:inset 5px 0 0 var(--silver)}
+.item.top3{box-shadow:inset 5px 0 0 var(--bronze)}
+.rank{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2rem;line-height:1.1;color:var(--mute);text-align:center}
+.top1 .rank{color:var(--gold)}.top2 .rank{color:var(--silver)}.top3 .rank{color:var(--bronze)}
+.name{font-weight:900;font-size:1.1rem;word-break:break-word}
+.cat{display:inline-block;background:var(--s2);color:var(--mute);font-size:.78rem;padding:1px 9px;border-radius:6px;margin-left:8px;font-weight:400}
+.note{color:var(--mute);font-size:.92rem;margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.item>div:last-child{text-align:right}
+.score{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums;cursor:text}
+.scoreedit{width:104px;text-align:right;font-size:1.4rem;font-weight:700}
+.tier{display:inline-block;font-size:.72rem;font-weight:700;padding:0 8px;border-radius:6px;border:1px solid currentColor;margin-top:4px}
+.t0{color:var(--gold)}.t1{color:var(--acc)}.t2{color:#7ee0a6}.t3{color:var(--silver)}.t4{color:var(--mute)}
+.acts{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.empty{text-align:center;color:var(--mute);padding:36px 0;border:1px dashed var(--line);border-radius:18px}
+.inline-add{display:flex;gap:6px}
+.inline-add input{width:140px;padding:5px 12px;border-radius:999px}
+.gwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--s1)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.92rem}
+th{color:var(--mute);font-weight:500;white-space:nowrap}
+.gs{text-align:right;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.gs.me{color:var(--acc)}.gs.avg{color:var(--gold)}
+.gname{min-width:140px}
+details{color:var(--mute)}
+summary{cursor:pointer}
+details textarea{margin:10px 0;min-height:110px;font-size:.8rem}
+footer{max-width:760px;margin:40px auto 0;padding:28px 16px calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mute);font-size:.88rem;display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@media (max-width:700px){.hero{grid-template-columns:1fr;padding-top:36px}.links{display:none}.nav{justify-content:space-between}.item{grid-template-columns:40px 1fr auto;padding:14px}.rank{font-size:1.5rem}.score{font-size:2.1rem}}
+.orow{display:grid;grid-template-columns:1.1fr 1.6fr 1fr 20px;gap:16px;align-items:center;padding:14px 18px}
+.oh{display:grid;grid-template-columns:1.1fr 1.6fr 1fr 20px;gap:16px;padding:0 18px 8px;color:var(--mute);font-size:.8rem}
+details.board{background:var(--s1);border:1px solid var(--line);border-radius:16px;margin-bottom:8px}
+details.board summary{list-style:none;cursor:pointer;color:var(--ink)}
+details.board summary::-webkit-details-marker{display:none}
+details.board summary::after{content:"＋";color:var(--mute);text-align:right}
+details.board[open] summary::after{content:"－"}
+details.board[open] summary{border-bottom:1px solid var(--line)}
+.oname{font-weight:900;word-break:break-word}
+.ocrit{color:var(--mute);word-break:break-word}
+.oowner{word-break:break-word}
+.obody{padding:12px 16px 16px}
+@media (max-width:700px){.orow,.oh{gap:8px;padding-left:12px;padding-right:12px;grid-template-columns:1fr 1fr 1fr 16px}.orow{font-size:.9rem}}
+.acct input{width:130px;padding:3px 10px;border-radius:999px}
+.trows{display:grid;gap:8px;margin-bottom:12px}
+.trow{display:flex;gap:8px;align-items:center}
+.trow .tn{flex:1;min-width:90px}
+.trow .tm{width:84px}
+.tl{color:var(--mute);font-size:.85rem;white-space:nowrap}
+.hrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .hn{font-size:1.2rem}
+.hsc{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2.4rem;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.acct{position:relative}
+.acctname{font-size:.95rem;color:var(--ink)}
+.acctname.has-menu::after{margin-left:6px;opacity:.6}
+.dd{position:relative;display:inline-block}
+.ddmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:220px;max-height:60vh;overflow:auto;list-style:none;margin:0;padding:6px;background:var(--s2);border:1px solid var(--line);border-radius:14px}
+.ddmenu.right{left:auto;right:0;min-width:140px}
+.ddi{display:flex;justify-content:space-between;gap:16px;width:100%;background:transparent;border:0;color:var(--ink);padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer;text-align:left}
+.ddi:hover,.ddi.on{background:var(--s1)}
+.ddi.on{font-weight:700}
+.ddi .n{color:var(--mute);font-size:.85em}
+.ddi.add{color:var(--mute)}
+.ddadd{padding-top:4px;border-top:1px solid var(--line);margin-top:4px}
+.chead{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ctitle{margin:0;font-weight:900;font-size:1.6rem;line-height:1.2;word-break:break-word}
+.ccrit{flex:1;min-width:220px;display:flex;gap:10px;align-items:center}
+.ccrit label{font-size:.9rem;color:var(--mute);white-space:nowrap}
+.ccrit input{flex:1;background:transparent;border:0;border-bottom:1px dashed var(--mute);border-radius:0;padding:2px 0}
+.spacer{flex:1}
+
+:root{--soft:#e0ddd6}
+html{scroll-padding-top:100px}
+main{max-width:none;padding:0}
+.mainw{max-width:760px;margin:0 auto;padding:32px 16px 24px}
+.ptitle{font-weight:900;font-size:clamp(2.4rem,7vw,3.4rem);line-height:1.1;margin:0 0 20px}
+.links a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.chead{display:flex;align-items:flex-end;gap:8px 28px;flex-wrap:wrap;margin:8px 0 12px;padding:0;border:0}
+.ctitle{font-weight:900;font-size:clamp(3rem,10vw,5rem);line-height:1.05;margin:0;word-break:break-word}
+.ccrit{flex:1;min-width:240px;padding-bottom:8px}
+.ccrit label{color:var(--soft)}
+.cact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.note{color:var(--soft)}
+.ocrit,.oh,#globalBox .hint{color:var(--soft)}
+.obody .item{background:var(--s2)}
+.obar{display:flex;justify-content:flex-end;margin-bottom:10px}
+.glist{list-style:none;margin:0;padding:0}
+.vs{color:var(--acc);font-size:.9rem;font-weight:700;margin-top:6px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(16,16,16,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.dockin{max-width:760px;margin:0 auto}
+.dockbar{display:flex;align-items:center;gap:12px}
+.dockt{font-weight:700;color:var(--ink)}
+.dock #formBody{margin-top:12px}
+dialog{background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+.dlgin{padding:18px;max-height:92vh;overflow:auto}
+#shareImg{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);margin-bottom:12px}
+#shareImg:not([src]){display:none}
+a.btn{text-decoration:none;display:inline-block;cursor:pointer}
+
+.dtab{position:absolute;right:calc(max(0px,(100% - 760px)/2) + 16px);top:-44px;height:44px;padding:0 22px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--s2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 -4px 14px rgba(0,0,0,.45)}
+.dock.closed{padding:0 0 env(safe-area-inset-bottom,0px);border-top:0;background:transparent;backdrop-filter:none}
+.dock.closed .dtab{background:var(--acc);color:#0a0a0a;border-color:var(--acc)}
+.dock.closed .dockin{display:none}
+.groupsep{list-style:none;margin:20px 0 10px;font-weight:700}
+.item.unrated .rank{color:var(--soft)}
+.item.unrated .scoreedit{display:block;margin-left:auto;margin-bottom:6px}
+.hgroup{font-size:.8rem;font-weight:700;letter-spacing:.04em;margin:10px 0 0}
+.hgroup.hi{color:var(--gold)}
+.hgroup.lo{color:var(--acc)}
+.hsc.lo{color:var(--acc)}
+.herotop .hs{color:var(--soft)}
+.obar{gap:8px;flex-wrap:wrap}
+button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:0;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px;cursor:pointer}
+.plist{list-style:none;margin:0 0 16px;padding:0}
+.plist li{padding:10px 0;border-bottom:1px solid var(--line)}
+.plist .pn{font-weight:900}
+.plist .pc{color:var(--soft);font-size:.92rem}
+.pgroup{font-weight:900;margin:16px 0 4px}
+.pgroup.hi{color:var(--gold)}
+.pgroup.lo{color:var(--acc)}
+.prow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow .pcat{font-size:.82rem;color:var(--soft)}
+.prow .pname{font-weight:700;word-break:break-word}
+.prow .psc{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
+
+.dock:not(.closed) .dtab{opacity:0;transform:translateY(10px);transition:opacity .18s ease,transform .18s ease}
+.dock:not(.closed).near .dtab,.dock:not(.closed) .dtab:focus-visible{opacity:1;transform:none}
+@media (hover:none){.dock:not(.closed) .dtab{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dock .dtab{transition:none}}
+.dockt{font-size:1.6rem;font-weight:900;line-height:1.2}
+#profileTitle{font-size:2.2rem;font-weight:900;line-height:1.15;margin:0 0 12px;word-break:break-word}
+.plist .pn{font-size:1.5rem;line-height:1.3}
+.plist .pc{font-size:1rem}
+.pgroup{font-size:1.1rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#mine">跳到評分榜</a>
+<header class="nav">
+  <a class="brand" href="#mine">評分榜</a>
+  <nav class="links" aria-label="頁面導覽"><a href="#mine">我的評分榜</a><a href="#global">全網評分榜</a><a href="#backup">備份</a></nav>
+  <div class="acct" id="acct" hidden>
+    <button class="btn acctname" id="acctBtn" aria-haspopup="menu" aria-expanded="false"></button>
+    <input id="nameInput" maxlength="24" aria-label="顯示名稱" hidden>
+    <ul class="ddmenu right" id="acctMenu" role="menu" hidden>
+      <li><button class="ddi" id="renameBtn" role="menuitem">改名</button></li>
+      <li><button class="ddi" id="logoutBtn" role="menuitem">登出</button></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section class="page" id="pg-mine">
+    <section class="hero" id="top">
+      <div>
+        <h1>我的<br>評分榜</h1>
+        <p class="tag">每個分數都是一張海報。打分、排名，再跟朋友比一比。</p>
+        <a class="cta" href="#mine" id="ctaGo">進場看排行 ↘</a>
+      </div>
+      <div class="herotop" id="heroTop" aria-live="polite"></div>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="track" id="track"></div></div>
+
+    <div class="mainw">
+      <div class="tabs" id="tabs"></div>
+      <p class="hint" id="allHint" hidden>目前顯示全部分類。要新增或修改項目，請先在上方選一個分類。</p>
+      <div class="chead" id="chead">
+        <h2 class="ctitle" id="target"></h2>
+        <div class="ccrit" id="criteriaBox">
+          <label for="criteria">評分標準</label>
+          <input id="criteria" placeholder="例如：我是否會再訪這間餐廳" maxlength="80">
+        </div>
+      </div>
+      <div class="cact" id="cact">
+        <button class="btn small" id="tierBtn">等級設定</button>
+        <button class="btn small" id="shareBtn" hidden>分享到全網</button>
+        <button class="btn small" id="shareImgBtn">分享圖片</button>
+      </div>
+      <p class="smallnote" id="shareMsg"></p>
+      <div class="panel" id="tierPanel" hidden></div>
+
+      <div class="tools" id="tools">
+        <input id="search" type="search" placeholder="搜尋名稱或說明" aria-label="搜尋">
+        <button class="btn" id="randBtn">隨機抽一個 ⤨</button>
+      </div>
+      <div class="pick" id="pick" hidden role="status"></div>
+      <ol id="list"></ol>
+      <div id="dockSpace"></div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-global" hidden>
+    <div class="mainw">
+      <h2 class="ptitle">全網評分榜</h2>
+      <div id="globalBox"></div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-backup" hidden>
+    <div class="mainw">
+      <h2 class="ptitle">備份與還原</h2>
+      <details open>
+        <summary>資料只存在這個瀏覽器</summary>
+        <p style="font-size:.9rem">換裝置或清除瀏覽資料前，請複製下面的文字存起來；要還原時貼上並按「匯入」。分享到全網 的內容存在雲端，不受影響。</p>
+        <textarea id="io" aria-label="備份資料"></textarea>
+        <div class="btns">
+          <button class="btn" id="exportBtn">產生備份文字</button>
+          <button class="btn" id="importBtn">匯入</button>
+        </div>
+        <p class="err" id="ioMsg"></p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<div class="dock closed" id="dock" hidden>
+  <button class="dtab" id="dockToggle" aria-controls="formBody" aria-expanded="false">▲ 新增項目</button>
+  <div class="dockin">
+    <div class="dockbar"><span class="dockt" id="dockTitle"></span></div>
+    <div id="formBody" hidden>
+      <p class="err" id="err"></p>
+      <div class="row">
+        <input id="name" placeholder="品項名稱，例如：老哥雞肉飯" maxlength="80" aria-label="品項名稱">
+        <input id="score" type="number" step="0.01" min="0" max="10" inputmode="decimal" placeholder="0–10" aria-label="評分">
+      </div>
+      <div class="row3">
+        <textarea id="note" placeholder="評分說明（選填）：為什麼給這個分數、招牌品項、心得…" aria-label="評分說明"></textarea>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="saveBtn">新增項目</button>
+        <button class="btn" id="cancelBtn" hidden>取消編輯</button>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>
+  <span>分享出去的分類與你的用戶名稱會公開。</span>
+  <span><button class="btn small" id="calmBtn">減少動態</button> <button class="btn small" id="toTopBtn">回到最上面 ↑</button></span>
+</footer>
+
+<dialog id="shareDlg" aria-label="分享圖片">
+  <div class="dlgin">
+    <p class="target">分享圖片</p>
+    <p class="hint" id="shareLoading">圖片產生中…</p>
+    <a id="shareImgA" title="點圖片即可儲存"><img id="shareImg" alt="評分榜分享圖片"></a>
+    <p class="hint">點圖片或按「儲存圖片」即可下載；手機也可以長按圖片儲存，再分享到社群軟體。</p>
+    <div class="btns">
+      <a class="btn primary" id="shareSave" role="button">儲存圖片</a>
+      <button class="btn" id="shareNative" hidden>分享到社群</button>
+      <button class="btn" id="shareClose">關閉</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="profileDlg" aria-label="使用者的評分概況">
+  <div class="dlgin">
+    <p class="target" id="profileTitle"></p>
+    <div id="profileBody"></div>
+    <div class="btns"><button class="btn" id="profileClose">關閉</button></div>
+  </div>
+</dialog>
+<script>
+(function(){
+  var KEY = "my-ranking-v1";
+  var state = null, current = "all", editingId = null, addingCat = false, pendingDelete = null;
+  var dbh = null, myId = null, myName = "", globalDocs = null, globalErr = "", gCat = "", gToken = 0, syncTimer = null, lastShown = [], openBoards = {}, tierOpen = false, editingName = false, catMenuOpen = false, acctMenuOpen = false, nameCancel = false, page = "mine", addOpen = false, shareUrl = null, shareFile = null;
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function defaults(){
+    return { cats:[
+      {id:"c1", name:"餐廳", criteria:"我是否會再訪這間餐廳"},
+      {id:"c2", name:"動漫", criteria:""}
+    ], items:[] };
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ var s = JSON.parse(raw); if(s && Array.isArray(s.cats) && Array.isArray(s.items)) return s; }
+    }catch(e){}
+    return defaults();
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} scheduleSync(); }
+  state = load();
+  current = state.cats.length ? state.cats[0].id : "all";
+
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(n){ return String(Math.round(n*100)/100); }
+  function catById(id){ return state.cats.find(function(c){return c.id===id;}); }
+
+  function renderTabs(){
+    var t = $("tabs"); t.replaceChildren();
+    var wrap = el("div","dd");
+    var cur = current==="all" ? "全部" : (catById(current) ? catById(current).name : "—");
+    var b = el("button","btn ddbtn", cur + " ▾");
+    b.setAttribute("aria-haspopup","listbox"); b.setAttribute("aria-expanded", String(catMenuOpen));
+    b.onclick = function(e){ e.stopPropagation(); catMenuOpen = !catMenuOpen; if(!catMenuOpen) addingCat = false; renderTabs(); };
+    wrap.appendChild(b);
+    if(catMenuOpen){
+      var ul = el("ul","ddmenu"); ul.setAttribute("role","listbox");
+      ul.onclick = function(e){ e.stopPropagation(); };
+      var addItem = function(id, label, count){
+        var li = el("li"); var bb = el("button","ddi"+(current===id?" on":""),label);
+        bb.setAttribute("role","option"); bb.setAttribute("aria-selected", String(current===id));
+        bb.appendChild(el("span","n",count));
+        bb.onclick = function(e){ e.stopPropagation(); current = id; catMenuOpen = false; addingCat = false; if(editingId) resetForm(); render(); };
+        li.appendChild(bb); ul.appendChild(li);
+      };
+      addItem("all","全部",state.items.length);
+      state.cats.forEach(function(c){ addItem(c.id, c.name, state.items.filter(function(i){ return i.cat===c.id; }).length); });
+      var li = el("li","ddadd");
+      if(addingCat){
+        var w = el("span","inline-add");
+        var inp = document.createElement("input"); inp.placeholder = "新分類名稱"; inp.maxLength = 20;
+        var ok = el("button","btn small primary","新增");
+        var commit = function(){
+          var v = inp.value.trim();
+          if(v){ var c = {id:uid(), name:v, criteria:""}; state.cats.push(c); current = c.id; save(); }
+          addingCat = false; catMenuOpen = false; render();
+        };
+        ok.onclick = commit;
+        inp.onkeydown = function(e){ if(e.key==="Enter") commit(); if(e.key==="Escape"){ addingCat = false; renderTabs(); } };
+        w.appendChild(inp); w.appendChild(ok); li.appendChild(w);
+        setTimeout(function(){ inp.focus(); },0);
+      } else {
+        var ab = el("button","ddi add","＋ 新分類");
+        ab.onclick = function(e){ e.stopPropagation(); addingCat = true; renderTabs(); };
+        li.appendChild(ab);
+      }
+      ul.appendChild(li); wrap.appendChild(ul);
+    }
+    t.appendChild(wrap);
+  }
+
+  function fitDock(){
+    var d = $("dock");
+    $("dockSpace").style.height = d.hidden ? "0px" : (d.offsetHeight + 64) + "px";
+  }
+  function renderForm(){
+    var all = current==="all", c = catById(current);
+    $("chead").hidden = all; $("cact").hidden = all; $("allHint").hidden = !all;
+    $("dock").hidden = all || page!=="mine";
+    $("formBody").hidden = !addOpen;
+    $("dockToggle").textContent = addOpen ? "▼ 收起" : "▲ 新增項目";
+    $("dock").classList.toggle("closed", !addOpen);
+    $("dockToggle").setAttribute("aria-expanded", String(addOpen));
+    $("dockTitle").textContent = c ? (editingId ? "編輯項目" : "新增到「" + c.name + "」") : "";
+    $("target").textContent = c ? c.name : "";
+    fitDock();
+  }
+
+  function renderCriteria(){
+    var box = $("criteriaBox");
+    if(current==="all"||current==="global"){ box.hidden = true; return; }
+    box.hidden = false;
+    var c = catById(current);
+    if(document.activeElement !== $("criteria")) $("criteria").value = c ? c.criteria : "";
+    var sb = $("shareBtn"); sb.hidden = !dbh || !c;
+    if(c) sb.textContent = !myId ? "登入後分享到全網" : (c.shared ? "停止分享" : "分享到全網");
+    $("shareMsg").textContent = c && c.shared ? "已分享：所有人都能在「全網評分榜」看到你的用戶名稱和這個分類的項目" : "";
+  }
+
+  function mkActs(it){
+    var acts = document.createElement("div"); acts.className = "acts";
+    var eb = document.createElement("button"); eb.className = "btn small"; eb.textContent = "編輯";
+    eb.onclick = function(){ startEdit(it.id); };
+    var db = document.createElement("button"); db.className = "btn small danger";
+    db.textContent = pendingDelete===it.id ? "確定刪除？" : "刪除";
+    db.onclick = function(){
+      if(pendingDelete===it.id){
+        state.items = state.items.filter(function(x){ return x.id!==it.id; });
+        pendingDelete = null; save(); render();
+      } else { pendingDelete = it.id; renderList(); }
+    };
+    acts.appendChild(eb); acts.appendChild(db);
+    return acts;
+  }
+  function pendingCard(it){
+    var li = document.createElement("li"); li.className = "item unrated";
+    li.appendChild(el("div","rank","—"));
+    var mid = document.createElement("div"), nm = el("div","name",it.name);
+    if(current==="all"){ var c = catById(it.cat); nm.appendChild(el("span","cat", c ? c.name : "未分類")); }
+    mid.appendChild(nm);
+    if(it.note) mid.appendChild(el("p","note",it.note));
+    var right = document.createElement("div");
+    var inp = document.createElement("input"); inp.type = "number"; inp.step = "0.01"; inp.min = "0"; inp.max = "10";
+    inp.inputMode = "decimal"; inp.placeholder = "0–10"; inp.className = "scoreedit"; inp.setAttribute("aria-label","替「"+it.name+"」評分");
+    var ok = el("button","btn small primary","評分");
+    var commit = function(){
+      var v = parseFloat(inp.value);
+      if(isNaN(v) || v<0 || v>10){ inp.focus(); return; }
+      it.score = Math.round(v*100)/100; save(); render();
+    };
+    ok.onclick = commit; inp.onkeydown = function(e){ if(e.key==="Enter") commit(); };
+    right.appendChild(inp); right.appendChild(ok); right.appendChild(mkActs(it));
+    li.appendChild(mid); li.appendChild(right);
+    return li;
+  }
+  function renderList(){
+    $("pick").hidden = true;
+    var ul = $("list"); ul.innerHTML = "";
+    var q = $("search").value.trim().toLowerCase();
+    var all = state.items.filter(function(i){
+      if(current!=="all" && i.cat!==current) return false;
+      if(q && (i.name+" "+(i.note||"")).toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+    var items = all.filter(function(i){ return i.score!=null; }).sort(function(a,b){ return b.score-a.score || b.ts-a.ts; });
+    var pending = all.filter(function(i){ return i.score==null; }).sort(function(a,b){ return b.ts-a.ts; });
+    lastShown = items;
+
+    if(!items.length && !pending.length){
+      var e = document.createElement("li"); e.className = "empty";
+      e.textContent = state.items.length ? "沒有符合的項目。" : "還沒有項目。按下方的「新增項目」開始。";
+      ul.appendChild(e); return;
+    }
+    items.forEach(function(it, idx){
+      var li = document.createElement("li"); li.className = "item" + (idx<3 ? " top"+(idx+1) : "");
+      var r = document.createElement("div"); r.className = "rank"; r.textContent = idx+1;
+      var mid = document.createElement("div");
+      var nm = document.createElement("div"); nm.className = "name"; nm.textContent = it.name;
+      if(current==="all"){
+        var c = catById(it.cat); var tag = document.createElement("span"); tag.className = "cat"; tag.textContent = c ? c.name : "未分類"; nm.appendChild(tag);
+      }
+      mid.appendChild(nm);
+      if(it.note){ var n = document.createElement("p"); n.className = "note"; n.textContent = it.note; mid.appendChild(n); }
+      var right = document.createElement("div");
+      var sc = document.createElement("div"); sc.className = "score"; sc.textContent = fmt(it.score);
+      sc.title = "雙擊修改分數"; sc.ondblclick = function(){ startScoreEdit(sc, it); };
+      right.appendChild(sc); right.appendChild(tierEl(it.score, catById(it.cat))); right.appendChild(mkActs(it));
+      li.appendChild(r); li.appendChild(mid); li.appendChild(right);
+      ul.appendChild(li);
+    });
+    if(pending.length){
+      var hd = document.createElement("li"); hd.className = "groupsep";
+      hd.textContent = "待評分（" + pending.length + "）：輸入你的分數，就會進入上面的排名";
+      ul.appendChild(hd);
+      pending.forEach(function(it){ ul.appendChild(pendingCard(it)); });
+    }
+  }
+
+  function startScoreEdit(el, it){
+    var inp = document.createElement("input"); inp.type="number"; inp.step="0.01"; inp.min="0"; inp.max="10";
+    inp.value = it.score; inp.className = "scoreedit"; inp.setAttribute("aria-label","修改分數");
+    var done = false;
+    function finish(ok){
+      if(done) return; done = true;
+      var v = parseFloat(inp.value);
+      if(ok && !isNaN(v) && v>=0 && v<=10){ it.score = Math.round(v*100)/100; save(); }
+      render();
+    }
+    inp.onkeydown = function(e){ if(e.key==="Enter") finish(true); else if(e.key==="Escape") finish(false); };
+    inp.onblur = function(){ finish(true); };
+    el.replaceWith(inp); inp.focus(); inp.select();
+  }
+
+  function scheduleSync(){
+    if(!dbh || !myId || !state.sync) return;
+    clearTimeout(syncTimer); syncTimer = setTimeout(doSync, 700);
+  }
+  function buildShared(){
+    var out = {};
+    state.cats.forEach(function(c){
+      if(!c.shared) return;
+      out[c.id] = {name:c.name, criteria:c.criteria||"", tiers:Array.isArray(c.tiers)?c.tiers:null, items:state.items.filter(function(i){return i.cat===c.id && i.score!=null;}).map(function(i){ return {n:i.name, s:i.score, d:i.note||""}; })};
+    });
+    return out;
+  }
+  function doSync(){
+    return dbh.save(myId, {name:displayName(), cats:buildShared(), ts:Date.now()}).catch(function(e){
+      $("shareMsg").textContent = "分享失敗：你的帳號可能沒有寫入權限（"+((e&&e.code)||"error")+"）";
+    });
+  }
+
+  function el(t,c,x){ var e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; }
+  function renderOthers(){
+    var box = $("globalBox"); box.replaceChildren();
+    if(!dbh){ box.appendChild(el("p","hint","連上雲端後，大家分享的評分榜會顯示在這裡。尚未設定 Firebase 時，這一區不會有內容。")); return; }
+    if(globalDocs===null){ box.appendChild(el("p","hint", globalErr || "載入中…")); return; }
+    if(globalErr) box.appendChild(el("p","hint",globalErr));
+    var boards = [];
+    globalDocs.forEach(function(d){
+      var cs = (d.data && d.data.cats) || {}, isMe = d.uid===myId;
+      var owner = ((d.data && d.data.name) || "某位使用者") + (isMe ? "（我）" : "");
+      Object.keys(cs).forEach(function(k){
+        var c = cs[k];
+        if(c && c.name && Array.isArray(c.items)) boards.push({key:d.uid+"/"+k, uid:d.uid, owner:owner, isMe:isMe, name:String(c.name), criteria:c.criteria||"", tiers:cleanTiers(c.tiers), items:c.items});
+      });
+    });
+    boards.sort(function(a,b){ return (a.isMe?0:1)-(b.isMe?0:1); });
+    if(!boards.length){ box.appendChild(el("div","empty","還沒有人分享評分榜。在自己的分類按「分享到全網」，或把網址傳給朋友請他們分享。")); return; }
+    box.appendChild(el("p","hint","按一下展開排行。你自己分享的分類也會列在這裡；名稱相同的項目會一併顯示你的分數，方便比較。"));
+    var head = el("div","oh");
+    ["分類名稱","分類依據","分類人",""].forEach(function(h){ head.appendChild(el("span",null,h)); });
+    box.appendChild(head);
+    var mine = {};
+    state.items.forEach(function(i){ if(i.score!=null) mine[i.name.trim().toLowerCase()] = i.score; });
+    boards.forEach(function(b){
+      var d = document.createElement("details"); d.className = "board"; d.open = !!openBoards[b.key];
+      d.ontoggle = function(){ openBoards[b.key] = d.open; };
+      var sm = document.createElement("summary"); sm.className = "orow";
+      sm.appendChild(el("span","oname",b.name));
+      sm.appendChild(el("span","ocrit",b.criteria || "（未填寫）"));
+      var ob = el("button","oowner",b.owner); ob.title = "查看這位使用者的評分概況";
+      ob.onclick = function(e){ e.preventDefault(); e.stopPropagation(); openProfile(b.uid); };
+      sm.appendChild(ob);
+      d.appendChild(sm);
+      var body = el("div","obody");
+      var items = b.items.filter(function(i){ return i && i.n!=null; }).sort(function(x,y){ return Number(y.s)-Number(x.s); });
+      var tl = tiersOf({tiers:b.tiers});
+      var bar = el("div","obar");
+      var sb2 = el("button","btn small primary","分享圖片");
+      sb2.onclick = function(){
+        openShare({title:b.name, criteria:b.criteria, owner:b.owner.replace("（我）",""),
+          items:items.map(function(i){ return {name:String(i.n), score:Number(i.s), note:i.d?String(i.d):"", tier:tierFor(tl,Number(i.s))}; })});
+      };
+      if(!b.isMe && items.length){
+        var ib = el("button","btn small","匯入品項與評分標準");
+        ib.onclick = function(){ importBoard(b, items); };
+        bar.appendChild(ib);
+      }
+      bar.appendChild(sb2); body.appendChild(bar);
+      if(!items.length){ body.appendChild(el("p","hint","這個評分榜還沒有項目。")); }
+      else {
+        var ol = el("ol","glist");
+        items.forEach(function(i, idx){
+          var mm = b.isMe ? null : mine[String(i.n).trim().toLowerCase()];
+          ol.appendChild(rankCard(idx, String(i.n), i.d ? String(i.d) : "", Number(i.s), tl, mm!=null ? "我：" + fmt(mm) : ""));
+        });
+        body.appendChild(ol);
+      }
+      d.appendChild(body); box.appendChild(d);
+    });
+  }
+
+  function importBoard(b, items){
+    var names = [], seen = {};
+    items.forEach(function(i){
+      var n = String(i.n).trim(), k = n.toLowerCase();
+      if(n && !seen[k]){ seen[k] = 1; names.push(n); }
+    });
+    if(!names.length) return;
+    var cat = state.cats.find(function(c){ return c.src===b.key; });
+    if(!cat){
+      var nm = b.name;
+      if(state.cats.some(function(c){ return c.name===nm; })) nm = b.name + "（" + b.owner.replace("（我）","") + "）";
+      cat = {id:uid(), name:nm, criteria:b.criteria || "", src:b.key};
+      state.cats.push(cat);
+    }
+    var have = {};
+    state.items.forEach(function(i){ if(i.cat===cat.id) have[i.name.trim().toLowerCase()] = 1; });
+    var added = 0;
+    names.forEach(function(n){
+      if(!have[n.toLowerCase()]){ state.items.push({id:uid(), cat:cat.id, name:n, score:null, note:"", ts:Date.now()}); added++; }
+    });
+    current = cat.id; addOpen = false; save();
+    location.hash = "#mine"; route(); render();
+    $("shareMsg").textContent = added
+      ? "已匯入「" + cat.name + "」的 " + added + " 個品項與評分標準，請在「待評分」替它們打分數。"
+      : "這個評分榜的品項你都已經匯入過了。";
+  }
+
+  function openProfile(uid){
+    var d = (globalDocs || []).find(function(x){ return x.uid===uid; });
+    if(!d) return;
+    var cs = (d.data && d.data.cats) || {};
+    var name = ((d.data && d.data.name) || "某位使用者") + (uid===myId ? "（我）" : "");
+    var cats = [], all = [];
+    Object.keys(cs).forEach(function(k){
+      var c = cs[k];
+      if(!(c && c.name && Array.isArray(c.items))) return;
+      cats.push({name:String(c.name), criteria:c.criteria || ""});
+      c.items.forEach(function(i){ if(i && i.n!=null && typeof i.s==="number") all.push({n:String(i.n), s:i.s, cat:String(c.name)}); });
+    });
+    all.sort(function(a,b){ return b.s-a.s; });
+    var hi = all.slice(0,2), lo = all.slice(2).slice(-2).reverse();
+    $("profileTitle").textContent = name;
+    var box = $("profileBody"); box.replaceChildren();
+    if(!cats.length){ box.appendChild(el("p","hint","這位使用者目前沒有分享任何評分榜。")); }
+    else {
+      box.appendChild(el("p","pgroup","分享的評分榜"));
+      var ul = el("ul","plist");
+      cats.forEach(function(c){
+        var li = document.createElement("li");
+        li.appendChild(el("div","pn",c.name));
+        li.appendChild(el("div","pc","評分標準：" + (c.criteria || "（未填寫）")));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      var group = function(label, cls, list){
+        if(!list.length) return;
+        box.appendChild(el("p","pgroup "+cls,label));
+        list.forEach(function(i){
+          var row = el("div","prow"), mid = el("div");
+          mid.appendChild(el("div","pcat",i.cat));
+          mid.appendChild(el("div","pname",i.n));
+          row.appendChild(mid); row.appendChild(el("span","psc "+(cls==="lo" ? "t1" : "t0"), fmt(i.s)));
+          box.appendChild(row);
+        });
+      };
+      group("最高分的兩個項目","hi",hi);
+      group("最低分的兩個項目","lo",lo);
+    }
+    var dlg = $("profileDlg");
+    if(dlg.showModal && !dlg.open) dlg.showModal();
+  }
+
+  var DEFAULT_TIERS = [{n:"S",m:9},{n:"A",m:8},{n:"B",m:7},{n:"C",m:6},{n:"D",m:0}];
+  function tiersOf(c){
+    var t = (c && Array.isArray(c.tiers)) ? c.tiers : DEFAULT_TIERS;
+    return t.slice().sort(function(a,b){ return b.m-a.m; });
+  }
+  function tierFor(tiers, sc){
+    for(var i=0;i<tiers.length;i++){ if(sc>=tiers[i].m) return {n:tiers[i].n, i:i}; }
+    return null;
+  }
+  function tierEl(sc, c){
+    var r = tierFor(tiersOf(c), sc);
+    if(!r || !r.n) return document.createTextNode("");
+    return el("span","tier t"+Math.min(r.i,4), r.n);
+  }
+  function cleanTiers(x){
+    if(!Array.isArray(x)) return undefined;
+    return x.filter(function(t){ return t && typeof t.m==="number"; }).map(function(t){ return {n:String(t.n||""), m:t.m}; });
+  }
+  function displayName(){ return (state.displayName||"").trim() || myName || "使用者"; }
+  function adoptName(){
+    if(!myId || !globalDocs || state.displayName) return;
+    var own = globalDocs.find(function(d){ return d.uid===myId; });
+    if(own && own.data && own.data.name && own.data.name!==myName){ state.displayName = own.data.name; save(); }
+  }
+
+  function rankCard(idx, name, note, score, tl, extra){
+    var li = document.createElement("li"); li.className = "item" + (idx<3 ? " top"+(idx+1) : "");
+    li.appendChild(el("div","rank",idx+1));
+    var mid = document.createElement("div");
+    mid.appendChild(el("div","name",name));
+    if(note) mid.appendChild(el("p","note",note));
+    var right = document.createElement("div");
+    right.appendChild(el("div","score",fmt(score)));
+    var r = tierFor(tl, score);
+    if(r && r.n) right.appendChild(el("span","tier t"+Math.min(r.i,4), r.n));
+    if(extra) right.appendChild(el("div","vs",extra));
+    li.appendChild(mid); li.appendChild(right);
+    return li;
+  }
+
+  async function buildShareImage(spec){
+    var W = 1080, P = 64, GAP = 12, RH = 132;
+    var rows = spec.items.slice();
+    var FONT = '"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif';
+    var NUM = '"Bricolage Grotesque","Noto Sans TC",sans-serif';
+    var TC = ["#ffc933","#ff4d2e","#7ee0a6","#c9ced6","#a3a39c"];
+    var sample = spec.title + spec.criteria + spec.owner + rows.map(function(r){ return r.name + r.note + (r.tier ? r.tier.n : ""); }).join("") + "我的評分榜評分標準分類人最高分最低分名共項用「」打分，一起比一比0123456789.";
+    try{
+      await Promise.all([
+        document.fonts.load('900 40px "Noto Sans TC"', sample),
+        document.fonts.load('700 30px "Noto Sans TC"', sample),
+        document.fonts.load('400 28px "Noto Sans TC"', sample),
+        document.fonts.load('800 60px "Bricolage Grotesque"', "0123456789.")
+      ]);
+    }catch(e){}
+    var cv = document.createElement("canvas"); cv.width = W; var ctx = cv.getContext("2d");
+    function wrap(text, font, maxW, maxLines){
+      ctx.font = font;
+      var chars = Array.from(text), lines = [], line = "", i = 0;
+      for(; i<chars.length; i++){
+        var t = line + chars[i];
+        if(ctx.measureText(t).width > maxW && line){
+          lines.push(line); line = chars[i];
+          if(lines.length === maxLines) break;
+        } else line = t;
+      }
+      if(lines.length < maxLines){ if(line) lines.push(line); i = chars.length; }
+      if(i < chars.length){
+        var last = Array.from(lines[lines.length-1]);
+        while(last.length && ctx.measureText(last.join("")+"…").width > maxW) last.pop();
+        lines[lines.length-1] = last.join("") + "…";
+      }
+      return lines;
+    }
+    function fit(text, font, maxW){
+      ctx.font = font;
+      if(ctx.measureText(text).width <= maxW) return text;
+      var a = Array.from(text);
+      while(a.length && ctx.measureText(a.join("")+"…").width > maxW) a.pop();
+      return a.join("") + "…";
+    }
+    var tLines = wrap(spec.title || "評分榜", '900 96px '+FONT, W-2*P, 2);
+    var crit = "評分標準：" + (spec.criteria || "（未填寫）");
+    var cLines = wrap(crit, '400 34px '+FONT, W-2*P, 3);
+    var HH = 64, entries = [];
+    if(rows.length > 10){
+      entries.push({h:"最高分 5 名"});
+      rows.slice(0,5).forEach(function(r,i){ entries.push({r:r, rank:i+1}); });
+      entries.push({h:"最低分 5 名（共 " + rows.length + " 項）"});
+      rows.slice(-5).forEach(function(r,i){ entries.push({r:r, rank:rows.length-5+i+1}); });
+    } else {
+      rows.forEach(function(r,i){ entries.push({r:r, rank:i+1}); });
+    }
+    var bodyH = entries.reduce(function(a,e){ return a + (e.h ? HH : RH+GAP); }, 0);
+    var H = P+16+44+28 + tLines.length*108 + 12 + cLines.length*50 + 12 + (spec.owner ? 52 : 0) + 36 + bodyH + 24 + 48 + P;
+    cv.height = H; ctx = cv.getContext("2d");
+    function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+    ctx.fillStyle = "#000"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = "#ff4d2e"; ctx.fillRect(0,0,W,16);
+    ctx.textBaseline = "alphabetic";
+    var y0 = P + 16;
+    ctx.textAlign = "left"; ctx.fillStyle = "#ff4d2e"; ctx.font = '800 34px '+NUM; ctx.fillText("我的評分榜", P, y0+34);
+    ctx.textAlign = "right"; ctx.fillStyle = "#e0ddd6"; ctx.font = '400 28px '+FONT; ctx.fillText(new Date().toLocaleDateString("zh-TW"), W-P, y0+34);
+    ctx.textAlign = "left";
+    var y2 = y0 + 44 + 28;
+    ctx.fillStyle = "#f6f4ef"; ctx.font = '900 96px '+FONT;
+    tLines.forEach(function(l,i){ ctx.fillText(l, P, y2 + i*108 + 88); });
+    var y4 = y2 + tLines.length*108 + 12;
+    ctx.fillStyle = "#e8e5de"; ctx.font = '400 34px '+FONT;
+    cLines.forEach(function(l,i){ ctx.fillText(l, P, y4 + i*50 + 36); });
+    var y6 = y4 + cLines.length*50 + 12;
+    if(spec.owner){ ctx.fillStyle = "#ff4d2e"; ctx.font = '700 32px '+FONT; ctx.fillText("分類人：" + spec.owner, P, y6 + 36); }
+    var y8 = y6 + (spec.owner ? 52 : 0) + 36;
+    var nameMax = W - 2*P - 130 - 190 - 28;
+    var cy = y8;
+    entries.forEach(function(en){
+      if(en.h){
+        ctx.textAlign = "left"; ctx.fillStyle = "#ff4d2e"; ctx.font = '700 32px '+FONT; ctx.fillText(en.h, P, cy + 40);
+        ctx.fillStyle = "#2b2b2b"; ctx.fillRect(P, cy + 52, W-2*P, 2);
+        cy += HH; return;
+      }
+      var r = en.r, i = en.rank - 1, top = cy; cy += RH + GAP;
+      var stripe = i===0 ? "#ffc933" : i===1 ? "#c9ced6" : i===2 ? "#d6894a" : null;
+      ctx.fillStyle = "#151515"; rr(P, top, W-2*P, RH, 22); ctx.fill();
+      if(stripe){ ctx.save(); rr(P, top, W-2*P, RH, 22); ctx.clip(); ctx.fillStyle = stripe; ctx.fillRect(P, top, 10, RH); ctx.restore(); }
+      ctx.textAlign = "center"; ctx.fillStyle = stripe || "#e8e5de"; ctx.font = '800 64px '+NUM; ctx.fillText(String(i+1), P+64, top + RH/2 + 22);
+      ctx.textAlign = "left"; ctx.fillStyle = "#f6f4ef";
+      var nf = '900 42px '+FONT;
+      ctx.fillText(fit(r.name, nf, nameMax), P+130, top + (r.note ? 54 : RH/2 + 14));
+      if(r.note){ ctx.fillStyle = "#e0ddd6"; var nt = '400 28px '+FONT; ctx.fillText(fit(r.note, nt, nameMax), P+130, top + 100); }
+      var xr = W - P - 28, hasT = r.tier && r.tier.n;
+      ctx.textAlign = "right"; ctx.fillStyle = i===0 ? "#ffc933" : "#f6f4ef"; ctx.font = '800 62px '+NUM;
+      ctx.fillText(fmt(r.score), xr, top + (hasT ? 72 : RH/2 + 22));
+      if(hasT){
+        var tc = TC[Math.min(r.tier.i,4)]; ctx.font = '700 24px '+FONT;
+        var tw = ctx.measureText(r.tier.n).width, pw = tw + 28, px = xr - pw, py = top + 86;
+        ctx.strokeStyle = tc; ctx.lineWidth = 2; rr(px, py, pw, 36, 10); ctx.stroke();
+        ctx.fillStyle = tc; ctx.textAlign = "center"; ctx.fillText(r.tier.n, px + pw/2, py + 26);
+      }
+    });
+    var y10 = y8 + bodyH + 24;
+    ctx.textAlign = "left"; ctx.fillStyle = "#e0ddd6"; ctx.font = '400 28px '+FONT;
+    ctx.fillText("用「我的評分榜」打分，一起比一比", P, y10 + 34);
+    ctx.textAlign = "right"; ctx.fillText(location.host || "", W-P, y10 + 34);
+    return cv;
+  }
+
+  async function openShare(spec){
+    var dlg = $("shareDlg");
+    $("shareImg").removeAttribute("src"); $("shareLoading").hidden = false; $("shareNative").hidden = true;
+    if(dlg.showModal && !dlg.open) dlg.showModal();
+    var cv = await buildShareImage(spec);
+    cv.toBlob(function(blob){
+      $("shareLoading").hidden = true;
+      if(!blob){ $("shareLoading").hidden = false; $("shareLoading").textContent = "圖片產生失敗，請再試一次。"; return; }
+      if(shareUrl) URL.revokeObjectURL(shareUrl);
+      shareUrl = URL.createObjectURL(blob);
+      var fname = ("評分榜-" + (spec.title || "")).replace(/[\\\/:*?"<>|\s]+/g,"-") + ".png";
+      $("shareImg").src = shareUrl;
+      ["shareSave","shareImgA"].forEach(function(id){ $(id).href = shareUrl; $(id).download = fname; });
+      shareFile = new File([blob], fname, {type:"image/png"});
+      $("shareNative").hidden = !(navigator.canShare && navigator.canShare({files:[shareFile]}));
+    }, "image/png");
+  }
+
+  function renderTiers(force){
+    var box = $("tierPanel"), c = catById(current);
+    if(!c || !tierOpen){ box.hidden = true; box.dataset.cat = ""; return; }
+    if(!force && !box.hidden && box.dataset.cat===c.id) return;
+    box.hidden = false; box.dataset.cat = c.id; box.replaceChildren();
+    box.appendChild(el("p","target","「"+c.name+"」的等級設定"));
+    box.appendChild(el("p","hint","分數達到「最低分」就屬於該等級，系統由高到低判斷。等級名稱可以自己取，例如「神作」、「還行」。"));
+    var rows = el("div","trows");
+    function collect(){
+      var out = [];
+      rows.querySelectorAll(".trow").forEach(function(r){
+        var n = r.querySelector(".tn").value.trim(), mm = parseFloat(r.querySelector(".tm").value);
+        if(!isNaN(mm) && mm>=0 && mm<=10) out.push({n:n, m:Math.round(mm*100)/100});
+      });
+      c.tiers = out; save(); renderList();
+    }
+    function addRow(t){
+      var r = el("div","trow");
+      var n = document.createElement("input"); n.className="tn"; n.value=t.n; n.maxLength=12; n.placeholder="等級名稱"; n.setAttribute("aria-label","等級名稱");
+      var mi = document.createElement("input"); mi.className="tm"; mi.type="number"; mi.step="0.1"; mi.min="0"; mi.max="10"; mi.value=t.m; mi.setAttribute("aria-label","最低分");
+      var x = el("button","btn small danger","刪除");
+      n.oninput = collect; mi.oninput = collect;
+      x.onclick = function(){ r.remove(); collect(); };
+      r.appendChild(n); r.appendChild(el("span","tl","最低")); r.appendChild(mi); r.appendChild(el("span","tl","分")); r.appendChild(x);
+      rows.appendChild(r);
+    }
+    tiersOf(c).forEach(addRow);
+    box.appendChild(rows);
+    var btns = el("div","btns");
+    var add = el("button","btn small","＋ 新增等級"); add.onclick = function(){ addRow({n:"",m:0}); collect(); };
+    var reset = el("button","btn small","還原預設"); reset.onclick = function(){ delete c.tiers; save(); renderTiers(true); renderList(); };
+    var done = el("button","btn small primary","完成"); done.onclick = function(){ tierOpen = false; renderTiers(); };
+    btns.appendChild(add); btns.appendChild(reset); btns.appendChild(done);
+    box.appendChild(btns);
+  }
+  function renderHero(){
+    var top = state.items.filter(function(i){ return i.score!=null; }).sort(function(a,b){ return b.score-a.score || b.ts-a.ts; });
+    var box = $("heroTop"); box.replaceChildren();
+    if(!top.length){
+      box.appendChild(el("div","hn","還沒有評分"));
+      box.appendChild(el("div","hs","新增第一筆評分，最高分與最低分的項目會出現在這裡。"));
+    } else {
+      var hi = top.slice(0,2), lo = top.slice(2).slice(-2).reverse();
+      var group = function(label, cls, list){
+        if(!list.length) return;
+        box.appendChild(el("div","hgroup "+cls,label));
+        list.forEach(function(i){
+          var c = catById(i.cat), row = el("div","hrow"), mid = el("div","hmid");
+          mid.appendChild(el("div","hs", c ? c.name : ""));
+          mid.appendChild(el("div","hn", i.name));
+          row.appendChild(mid); row.appendChild(el("span","hsc "+cls, fmt(i.score)));
+          box.appendChild(row);
+        });
+      };
+      group("最高分","hi",hi); group("最低分","lo",lo);
+    }
+    var parts = top.slice(0,10).map(function(i){ return i.name+" "+fmt(i.score); });
+    if(!parts.length) parts = ["輸入第一筆評分，榜單就會開始跑"];
+    var line = parts.join("   ✦   ") + "   ✦   ";
+    $("track").replaceChildren(el("span",null,line), el("span",null,line), el("span",null,line), el("span",null,line));
+  }
+  function renderAcct(){
+    var box = $("acct"); box.hidden = !dbh; if(!dbh) return;
+    var b = $("acctBtn");
+    b.hidden = editingName; $("nameInput").hidden = !editingName;
+    b.textContent = myId ? displayName() : "登入";
+    b.className = "btn acctname" + (myId ? " has-menu" : "");
+    var open = !!(myId && acctMenuOpen && !editingName);
+    $("acctMenu").hidden = !open; b.setAttribute("aria-expanded", String(open));
+  }
+  function commitName(){
+    var v = $("nameInput").value.trim();
+    if(v){ state.displayName = v.slice(0,24); save(); }
+    editingName = false; render();
+  }
+
+  function render(){ renderHero(); renderAcct(); renderTabs(); renderForm(); renderCriteria(); renderTiers(); renderList(); renderOthers(); }
+
+  function resetForm(){
+    editingId = null; $("name").value=""; $("score").value=""; $("note").value="";
+    $("saveBtn").textContent="新增項目"; $("cancelBtn").hidden=true; $("err").textContent="";
+  }
+  function startEdit(id){
+    var it = state.items.find(function(x){return x.id===id;}); if(!it) return;
+    editingId = id; $("name").value = it.name; $("score").value = it.score; $("note").value = it.note||"";
+    current = it.cat; addOpen = true; render(); $("saveBtn").textContent="儲存修改"; $("cancelBtn").hidden=false;
+    $("name").focus();
+  }
+
+  $("saveBtn").onclick = function(){
+    var name = $("name").value.trim(), raw = $("score").value.trim(), score = parseFloat(raw);
+    if(!name){ $("err").textContent = "請輸入名稱。"; return; }
+    if(raw==="" || isNaN(score) || score<0 || score>10){ $("err").textContent = "分數請輸入 0 到 10 之間的數字。"; return; }
+    score = Math.round(score*100)/100;
+    if(current==="all") return;
+    var cat = current, note = $("note").value.trim();
+    if(editingId){
+      var it = state.items.find(function(x){return x.id===editingId;});
+      if(it){ it.name=name; it.score=score; it.cat=cat; it.note=note; }
+    } else {
+      state.items.push({id:uid(), cat:cat, name:name, score:score, note:note, ts:Date.now()});
+    }
+    save(); resetForm(); render();
+    $("name").focus();
+  };
+  $("cancelBtn").onclick = resetForm;
+  ["name","score"].forEach(function(id){ $(id).onkeydown = function(e){ if(e.key==="Enter") $("saveBtn").click(); }; });
+  $("search").oninput = renderList;
+  $("criteria").oninput = function(){
+    var c = catById(current); if(c){ c.criteria = this.value; save(); }
+  };
+
+  $("exportBtn").onclick = function(){
+    $("io").value = JSON.stringify(state); $("io").select(); $("ioMsg").textContent = "已產生，請複製全部文字保存。";
+  };
+  $("importBtn").onclick = function(){
+    try{
+      var s = JSON.parse($("io").value);
+      if(!s || !Array.isArray(s.cats) || !Array.isArray(s.items)) throw 0;
+      state = s; current = "all"; save(); render(); $("ioMsg").textContent = "匯入完成。";
+    }catch(e){ $("ioMsg").textContent = "格式不正確，請貼上先前產生的備份文字。"; }
+  };
+
+  $("shareBtn").onclick = function(){
+    var c = catById(current); if(!c) return;
+    if(!myId){ dbh.signIn().catch(function(){}); return; }
+    c.shared = !c.shared; state.sync = true; save(); render();
+  };
+
+  function startCloud(){
+    var cloud = window.cloud;
+    if(!cloud || dbh) return;
+    dbh = cloud;
+    cloud.onUser(function(u){
+      myId = u ? u.uid : null; myName = u ? u.name : ""; adoptName();
+      if(myId && state.sync) scheduleSync();
+      if(!addingCat) render();
+    });
+    cloud.watch(function(docs){
+      globalDocs = docs; globalErr = ""; adoptName();
+      if(!addingCat) render(); else renderOthers();
+    }, function(e){
+      globalErr = "無法載入全網評分榜（"+((e&&e.code)||"error")+"）"; globalDocs = globalDocs || [];
+      renderOthers();
+    });
+    render();
+  }
+  $("acctBtn").onclick = function(e){
+    e.stopPropagation();
+    if(!dbh) return;
+    if(!myId){ dbh.signIn().catch(function(){}); return; }
+    acctMenuOpen = !acctMenuOpen; renderAcct();
+  };
+  $("logoutBtn").onclick = function(){ acctMenuOpen = false; if(dbh) dbh.signOut(); renderAcct(); };
+  document.addEventListener("click", function(){
+    if(catMenuOpen){ catMenuOpen = false; addingCat = false; renderTabs(); }
+    if(acctMenuOpen){ acctMenuOpen = false; renderAcct(); }
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key!=="Escape") return;
+    if(catMenuOpen){ catMenuOpen = false; addingCat = false; renderTabs(); }
+    if(acctMenuOpen){ acctMenuOpen = false; renderAcct(); }
+  });
+  function route(){
+    var h = (location.hash || "").replace("#","");
+    page = (h==="global" || h==="backup") ? h : "mine";
+    ["mine","global","backup"].forEach(function(k){ $("pg-"+k).hidden = k!==page; });
+    document.querySelectorAll(".links a").forEach(function(a){
+      a.setAttribute("aria-current", a.getAttribute("href")==="#"+page ? "page" : "false");
+    });
+    renderForm(); window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", route);
+  $("ctaGo").onclick = function(e){ e.preventDefault(); $("tabs").scrollIntoView({behavior:"smooth", block:"start"}); };
+  $("toTopBtn").onclick = function(){ window.scrollTo({top:0, behavior:"smooth"}); };
+  document.addEventListener("mousemove", function(e){
+    var d = $("dock");
+    if(d.hidden || d.classList.contains("closed")) return;
+    var r = $("dockToggle").getBoundingClientRect(), m = 90;
+    d.classList.toggle("near", e.clientX>=r.left-m && e.clientX<=r.right+m && e.clientY>=r.top-m && e.clientY<=r.bottom+m);
+  });
+  document.documentElement.addEventListener("mouseleave", function(){ $("dock").classList.remove("near"); });
+  $("dockToggle").onclick = function(){
+    addOpen = !addOpen;
+    $("dock").classList.toggle("near", addOpen);
+    if(!addOpen && editingId) resetForm();
+    renderForm();
+    if(addOpen) $("name").focus();
+  };
+  if(window.ResizeObserver) new ResizeObserver(fitDock).observe($("dock"));
+  window.addEventListener("resize", fitDock);
+  $("shareImgBtn").onclick = function(){
+    var c = catById(current); if(!c) return;
+    var items = state.items.filter(function(i){ return i.cat===c.id && i.score!=null; }).sort(function(a,b){ return b.score-a.score || b.ts-a.ts; });
+    if(!items.length){ $("shareMsg").textContent = "這個分類還沒有項目，先新增幾筆再分享圖片。"; return; }
+    var tl = tiersOf(c);
+    openShare({title:c.name, criteria:c.criteria, owner:myId ? displayName() : "",
+      items:items.map(function(i){ return {name:i.name, score:i.score, note:i.note||"", tier:tierFor(tl,i.score)}; })});
+  };
+  $("profileClose").onclick = function(){ $("profileDlg").close(); };
+  $("profileDlg").onclick = function(e){ if(e.target===this) this.close(); };
+  $("shareClose").onclick = function(){ $("shareDlg").close(); };
+  $("shareDlg").onclick = function(e){ if(e.target===this) this.close(); };
+  $("shareNative").onclick = function(){
+    if(shareFile && navigator.share) navigator.share({files:[shareFile], title:"我的評分榜", text:"我的評分榜"}).catch(function(){});
+  };
+  $("tierBtn").onclick = function(){ tierOpen = !tierOpen; renderTiers(true); };
+  $("renameBtn").onclick = function(e){
+    e.stopPropagation();
+    acctMenuOpen = false; editingName = true; nameCancel = false;
+    $("nameInput").value = displayName(); renderAcct();
+    $("nameInput").focus(); $("nameInput").select();
+  };
+  $("nameInput").onkeydown = function(e){
+    if(e.key==="Enter"){ this.blur(); }
+    else if(e.key==="Escape"){ nameCancel = true; editingName = false; renderAcct(); }
+  };
+  $("nameInput").onblur = function(){
+    if(nameCancel){ nameCancel = false; return; }
+    if(editingName) commitName();
+  };
+  $("randBtn").onclick = function(){
+    var p = $("pick"); p.hidden = false;
+    if(!lastShown.length){ p.textContent = "這個分類還沒有項目可以抽。"; return; }
+    var it = lastShown[Math.floor(Math.random()*lastShown.length)];
+    p.textContent = "就決定是：" + it.name + "（" + fmt(it.score) + " 分）";
+  };
+  $("calmBtn").onclick = function(){
+    var calm = document.body.classList.toggle("calm");
+    this.textContent = calm ? "開啟動態" : "減少動態";
+  };
+  window.addEventListener("cloud-ready", startCloud);
+  startCloud();
+
+  route();
+  render();
+})();
+</script>
+<script type="module" src="cloud.js"></script>
+</body>
+</html>
