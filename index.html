@@ -929,6 +929,7 @@ html.egg-shaking{overflow-x:hidden}
     return "";
   }
   function acceptReq(r){
+    if(!dbh.acceptRequest) return Promise.resolve("網站上的 cloud.js 還是舊版，沒有好友功能，請更新 cloud.js。");
     return dbh.acceptRequest(r.from, myId).then(function(){ return "已和「" + nameOfUid(r.from) + "」成為好友。"; })
       .catch(function(e){ return "接受失敗（" + ((e&&e.code)||"error") + "）"; });
   }
@@ -938,7 +939,8 @@ html.egg-shaking{overflow-x:hidden}
     var inc = reqIn.find(function(r){ return r.from===u; });
     if(inc) return acceptReq(inc).then(function(m){ return {ok:true, msg:"對方也寄了請求給你，" + m}; });
     if(dbh.changeName && !hasClaim()) return Promise.resolve({ok:false, msg:"請先設定好用戶名稱（右上角點名稱 → 改名）再加好友。"});
-    return dbh.sendRequest(myId, u, displayName())
+    if(!dbh.sendRequest) return Promise.resolve({ok:false, msg:"網站上的 cloud.js 還是舊版，沒有好友功能。請把新的 cloud.js 上傳到 GitHub，等一兩分鐘後按 Ctrl+F5 重新整理。"});
+    return Promise.resolve().then(function(){ return dbh.sendRequest(myId, u, displayName()); })
       .then(function(){ return {ok:true, msg:"好友請求已送出，等對方接受。"}; })
       .catch(function(e){ return {ok:false, msg:"送出失敗（" + ((e&&e.code)||"error") + "）"}; });
   }
@@ -1005,6 +1007,7 @@ html.egg-shaking{overflow-x:hidden}
       fb.appendChild(lb); return;
     }
     if(friendErrMsg) fb.appendChild(el("p","err",friendErrMsg));
+    if(!dbh.watchFriendships) fb.appendChild(el("p","err","網站上的 cloud.js 還是舊版，好友功能無法使用。請把新的 cloud.js 上傳到 GitHub，等一兩分鐘後按 Ctrl+F5 重新整理。"));
     var boards = [];
     friendships.forEach(function(f){
       f.users.forEach(function(u){
