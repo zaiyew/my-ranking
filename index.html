@@ -8,25 +8,18 @@
 <meta property="og:title" content="我的評分榜">
 <meta property="og:description" content="每個分數都是一張海報。打分、排名，再跟朋友比一比。">
 <title>我的評分榜</title>
-<!-- 換字體要改兩個地方：下面這行字體連結，以及 CSS 最上面的 --font-text、--font-num -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-/* 字體設定：全站（含分享圖片）都讀這兩個變數。
-   --font-text：一般文字與標題；--font-num：分數、名次、左上角「評分榜」。 */
-:root{
-  --font-text:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
-  --font-num:"Bricolage Grotesque","Noto Sans TC",sans-serif;
-}
 :root{--bg:#000;--s1:#101010;--s2:#1b1b1b;--line:#2b2b2b;--ink:#f6f4ef;--mute:#a3a39c;--acc:#ff4d2e;--gold:#ffc933;--silver:#c9ced6;--bronze:#d6894a;--danger:#ff8a80;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-text);line-height:1.6}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
 a{color:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .skip{position:absolute;left:-999px;top:8px}.skip:focus{left:12px;background:var(--acc);color:#000;padding:6px 12px;z-index:99;border-radius:6px}
 .nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 20px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{font-family:var(--font-num);font-weight:800;font-size:2.5rem;line-height:1;text-decoration:none}
+.brand{font-family:"Bricolage Grotesque","Noto Sans TC",sans-serif;font-weight:800;font-size:2.5rem;line-height:1;text-decoration:none}
 .links{display:flex;gap:18px;flex:1}
 .links a{color:var(--mute);text-decoration:none;font-size:.95rem}.links a:hover{color:var(--ink)}
 .acct{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--mute)}
@@ -35,7 +28,7 @@ h1{font-weight:900;font-size:clamp(3.6rem,12vw,7.6rem);line-height:.95;margin:0;
 .tag{color:var(--mute);font-size:1.1rem;max-width:26ch;margin:20px 0 24px}
 .cta{display:inline-block;background:var(--acc);color:#0a0a0a;font-weight:700;padding:12px 24px;border-radius:999px;text-decoration:none}
 .herotop{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:24px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end}
-.hscore{font-family:var(--font-num);font-weight:800;font-size:clamp(4.2rem,13vw,6.8rem);line-height:.95;color:var(--gold);font-variant-numeric:tabular-nums}
+.hscore{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(4.2rem,13vw,6.8rem);line-height:.95;color:var(--gold);font-variant-numeric:tabular-nums}
 .hn{font-weight:900;font-size:1.6rem;line-height:1.25;word-break:break-word}
 .hs{color:var(--mute);font-size:.95rem}
 .ticker{overflow:hidden;background:var(--acc);color:#0a0a0a;font-weight:700;padding:9px 0;white-space:pre}
@@ -78,13 +71,13 @@ ol{list-style:none;margin:0;padding:0}
 .item.top1{box-shadow:inset 5px 0 0 var(--gold)}
 .item.top2{box-shadow:inset 5px 0 0 var(--silver)}
 .item.top3{box-shadow:inset 5px 0 0 var(--bronze)}
-.rank{font-family:var(--font-num);font-weight:800;font-size:2rem;line-height:1.1;color:var(--mute);text-align:center}
+.rank{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2rem;line-height:1.1;color:var(--mute);text-align:center}
 .top1 .rank{color:var(--gold)}.top2 .rank{color:var(--silver)}.top3 .rank{color:var(--bronze)}
 .name{font-weight:900;font-size:1.1rem;word-break:break-word}
 .cat{display:inline-block;background:var(--s2);color:var(--mute);font-size:.78rem;padding:1px 9px;border-radius:6px;margin-left:8px;font-weight:400}
 .note{color:var(--mute);font-size:.92rem;margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
 .item>div:last-child{text-align:right}
-.score{font-family:var(--font-num);font-weight:800;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums;cursor:text}
+.score{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums;cursor:text}
 .scoreedit{width:104px;text-align:right;font-size:1.4rem;font-weight:700}
 .tier{display:inline-block;font-size:.72rem;font-weight:700;padding:0 8px;border-radius:6px;border:1px solid currentColor;margin-top:4px}
 .t0{color:var(--gold)}.t1{color:var(--acc)}.t2{color:#7ee0a6}.t3{color:var(--silver)}.t4{color:var(--mute)}
@@ -96,7 +89,7 @@ ol{list-style:none;margin:0;padding:0}
 table{border-collapse:collapse;width:100%;background:var(--s1)}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.92rem}
 th{color:var(--mute);font-weight:500;white-space:nowrap}
-.gs{text-align:right;font-family:var(--font-num);font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.gs{text-align:right;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums}
 .gs.me{color:var(--acc)}.gs.avg{color:var(--gold)}
 .gname{min-width:140px}
 details{color:var(--mute)}
@@ -126,7 +119,7 @@ details.board[open] summary{border-bottom:1px solid var(--line)}
 .hrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .hrow:last-child{border-bottom:0}
 .hrow .hn{font-size:1.2rem}
-.hsc{font-family:var(--font-num);font-weight:800;font-size:2.4rem;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.hsc{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2.4rem;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
 .acct{position:relative}
 .acctname{font-size:.95rem;color:var(--ink)}
 .acctname.has-menu::after{margin-left:6px;opacity:.6}
@@ -199,7 +192,7 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
 .prow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .prow .pcat{font-size:.82rem;color:var(--soft)}
 .prow .pname{font-weight:700;word-break:break-word}
-.prow .psc{font-family:var(--font-num);font-weight:800;font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
+.prow .psc{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
 
 .dock:not(.closed) .dtab{opacity:0;transform:translateY(10px);transition:opacity .18s ease,transform .18s ease}
 .dock:not(.closed).near .dtab,.dock:not(.closed) .dtab:focus-visible{opacity:1;transform:none}
@@ -212,36 +205,9 @@ button.oowner{background:none;border:0;color:var(--ink);font:inherit;text-align:
 .pgroup{font-size:1.1rem}
 
 .oname{font-size:1.6rem;line-height:1.2}
+.gtools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.gtools .smallnote{color:var(--soft);font-size:.92rem;flex:1;min-width:220px}
 @media (max-width:700px){.oname{font-size:1.25rem}}
-
-.namemsg{position:absolute;top:calc(100% + 8px);right:0;z-index:31;width:max-content;max-width:min(300px,80vw);background:var(--s2);border:1px solid var(--danger);color:var(--danger);border-radius:10px;padding:8px 12px;font-size:.9rem}
-.err.ok{color:#5ee08a}
-
-/* 滑鼠效果：緩動曲線取自 riotgames.com（cubic-bezier(.06,.81,0,.98)） */
-:root{--ease-riot:cubic-bezier(.06,.81,0,.98);--acc-hover:#ff7358}
-button.oowner{transition:color .3s var(--ease-riot),text-decoration-color .3s var(--ease-riot)}
-button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
-.acct .acctname{border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600;padding:9px 22px;transition:background-color .5s var(--ease-riot),color .5s var(--ease-riot),border-color .5s var(--ease-riot),transform .5s var(--ease-riot)}
-.acct .acctname:hover,.acct .acctname:focus-visible,.acct .acctname[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:#0a0a0a;transform:translateY(-1px)}
-.acct .acctname:hover{background:var(--acc-hover);border-color:var(--acc-hover)}
-.acct .acctname:active{transform:translateY(0);transition-duration:.1s}
-#acctMenu .ddi{transition:background-color .3s var(--ease-riot),color .3s var(--ease-riot)}
-#acctMenu .ddi:hover,#acctMenu .ddi:focus-visible{background:var(--acc);color:#0a0a0a}
-@media (prefers-reduced-motion:reduce){button.oowner,.acct .acctname,#acctMenu .ddi{transition:none}.acct .acctname:hover{transform:none}}
-
-/* 所有按鈕的滑鼠效果（參考 riotgames.com：亮色填滿 + 慢收尾緩動 + 按下回彈） */
-.btn,.cta,.dtab,.ddi,a.btn{transition:background-color .4s var(--ease-riot),color .4s var(--ease-riot),border-color .4s var(--ease-riot),transform .4s var(--ease-riot),box-shadow .4s var(--ease-riot)}
-.btn:hover,.btn:focus-visible,a.btn:hover{background:var(--acc-hover);border-color:var(--acc-hover);color:#0a0a0a;transform:translateY(-1px)}
-.btn.primary:hover,.btn.primary:focus-visible,.cta:hover,.cta:focus-visible{background:var(--acc-hover);border-color:var(--acc-hover);color:#0a0a0a;transform:translateY(-1px)}
-.btn.danger:hover,.btn.danger:focus-visible{background:var(--danger);border-color:var(--danger);color:#0a0a0a}
-.dtab:hover,.dtab:focus-visible{background:var(--acc-hover);border-color:var(--acc-hover);color:#0a0a0a}
-.dock.closed .dtab:hover{background:var(--acc-hover);border-color:var(--acc-hover)}
-.tab:hover,.tab:focus-visible{background:var(--acc-hover);border-color:var(--acc-hover);color:#0a0a0a}
-.ddi:hover,.ddi:focus-visible{background:var(--acc);color:#0a0a0a}
-.ddi:hover .n,.ddi:focus-visible .n{color:#0a0a0a}
-.btn:active,.cta:active,.dtab:active{transform:translateY(0);transition-duration:.1s}
-.btn:disabled:hover{background:var(--s2);border-color:var(--line);color:var(--ink);transform:none}
-@media (prefers-reduced-motion:reduce){.btn,.cta,.dtab,.ddi,a.btn{transition:none}.btn:hover,.cta:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -252,8 +218,6 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
   <div class="acct" id="acct" hidden>
     <button class="btn acctname" id="acctBtn" aria-haspopup="menu" aria-expanded="false"></button>
     <input id="nameInput" maxlength="24" aria-label="顯示名稱" hidden>
-    <button class="btn small primary" id="nameOk" hidden>確定</button>
-    <div class="namemsg" id="nameMsg" role="alert" hidden></div>
     <ul class="ddmenu right" id="acctMenu" role="menu" hidden>
       <li><button class="ddi" id="renameBtn" role="menuitem">改名</button></li>
       <li><button class="ddi" id="logoutBtn" role="menuitem">登出</button></li>
@@ -305,6 +269,10 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
   <section class="page" id="pg-global" hidden>
     <div class="mainw">
       <h2 class="ptitle">全網評分榜</h2>
+      <div class="gtools" id="gtools" hidden>
+        <button class="btn primary" id="importAllBtn">匯入評分項目</button>
+        <span class="smallnote" id="importMsg">把其他人所有的評分項目，以還沒評分的樣子匯入到「我的評分榜」，再慢慢替它們打分數。</span>
+      </div>
       <div id="globalBox"></div>
     </div>
   </section>
@@ -375,7 +343,7 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
 (function(){
   var KEY = "my-ranking-v1";
   var state = null, current = "all", editingId = null, addingCat = false, pendingDelete = null;
-  var dbh = null, myId = null, myName = "", globalDocs = null, globalErr = "", gCat = "", gToken = 0, syncTimer = null, lastShown = [], openBoards = {}, tierOpen = false, editingName = false, catMenuOpen = false, acctMenuOpen = false, nameCancel = false, page = "mine", addOpen = false, shareUrl = null, shareFile = null, claims = null, claiming = false, renamePrompted = false;
+  var dbh = null, myId = null, myName = "", globalDocs = null, globalErr = "", gCat = "", gToken = 0, syncTimer = null, lastShown = [], openBoards = {}, tierOpen = false, editingName = false, catMenuOpen = false, acctMenuOpen = false, nameCancel = false, page = "mine", addOpen = false, shareUrl = null, shareFile = null, othersBoards = [];
 
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
   function defaults(){
@@ -585,7 +553,7 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
 
   function el(t,c,x){ var e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; }
   function renderOthers(){
-    var box = $("globalBox"); box.replaceChildren();
+    var box = $("globalBox"); box.replaceChildren(); $("gtools").hidden = true;
     if(!dbh){ box.appendChild(el("p","hint","連上雲端後，大家分享的評分榜會顯示在這裡。尚未設定 Firebase 時，這一區不會有內容。")); return; }
     if(globalDocs===null){ box.appendChild(el("p","hint", globalErr || "載入中…")); return; }
     if(globalErr) box.appendChild(el("p","hint",globalErr));
@@ -599,6 +567,8 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
       });
     });
     boards.sort(function(a,b){ return (a.isMe?0:1)-(b.isMe?0:1); });
+    othersBoards = boards.filter(function(b){ return !b.isMe; });
+    $("gtools").hidden = !othersBoards.length;
     if(!boards.length){ box.appendChild(el("div","empty","還沒有人分享評分榜。在自己的分類按「分享到全網」，或把網址傳給朋友請他們分享。")); return; }
     box.appendChild(el("p","hint","按一下展開排行。你自己分享的分類也會列在這裡；名稱相同的項目會一併顯示你的分數，方便比較。"));
     var head = el("div","oh");
@@ -676,6 +646,24 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
       ? "已匯入「" + r.cat.name + "」的 " + r.added + " 個品項與評分標準，請在「待評分」替它們打分數。"
       : "這個評分榜的品項你都已經匯入過了。";
   }
+  function importAll(){
+    var cats = 0, added = 0, target = null, first = null;
+    othersBoards.forEach(function(b){
+      var items = b.items.filter(function(i){ return i && i.n!=null; });
+      var r = importCore(b, items);
+      if(!r) return;
+      if(!first) first = r.cat;
+      if(r.added){ cats++; added += r.added; if(!target) target = r.cat; }
+    });
+    var go = target || first;
+    if(go) current = go.id;
+    addOpen = false; save();
+    location.hash = "#mine"; route(); render();
+    $("shareMsg").textContent = added
+      ? "已匯入 " + cats + " 個評分榜、共 " + added + " 個項目（含評分標準），請在「待評分」替它們打分數；切換到「全部」可以一次看到所有待評分項目。"
+      : "其他人的評分項目你都已經匯入過了。";
+  }
+
   function openProfile(uid){
     var d = (globalDocs || []).find(function(x){ return x.uid===uid; });
     if(!d) return;
@@ -764,17 +752,16 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
   async function buildShareImage(spec){
     var W = 1080, P = 64, GAP = 12, RH = 132;
     var rows = spec.items.slice();
-    var cs = getComputedStyle(document.documentElement);
-    var FONT = cs.getPropertyValue("--font-text").trim() || 'system-ui,"PingFang TC","Microsoft JhengHei",sans-serif';
-    var NUM = cs.getPropertyValue("--font-num").trim() || FONT;
+    var FONT = '"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif';
+    var NUM = '"Bricolage Grotesque","Noto Sans TC",sans-serif';
     var TC = ["#ffc933","#ff4d2e","#7ee0a6","#c9ced6","#a3a39c"];
     var sample = spec.title + spec.criteria + spec.owner + rows.map(function(r){ return r.name + r.note + (r.tier ? r.tier.n : ""); }).join("") + "我的評分榜評分標準分類人最高分最低分名共項用「」打分，一起比一比0123456789.";
     try{
       await Promise.all([
-        document.fonts.load('900 40px ' + FONT, sample),
-        document.fonts.load('700 30px ' + FONT, sample),
-        document.fonts.load('400 28px ' + FONT, sample),
-        document.fonts.load('800 60px ' + NUM, "0123456789.")
+        document.fonts.load('900 40px "Noto Sans TC"', sample),
+        document.fonts.load('700 30px "Noto Sans TC"', sample),
+        document.fonts.load('400 28px "Noto Sans TC"', sample),
+        document.fonts.load('800 60px "Bricolage Grotesque"', "0123456789.")
       ]);
     }catch(e){}
     var cv = document.createElement("canvas"); cv.width = W; var ctx = cv.getContext("2d");
@@ -951,67 +938,16 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
   function renderAcct(){
     var box = $("acct"); box.hidden = !dbh; if(!dbh) return;
     var b = $("acctBtn");
-    b.hidden = editingName; $("nameInput").hidden = !editingName; $("nameOk").hidden = !editingName;
+    b.hidden = editingName; $("nameInput").hidden = !editingName;
     b.textContent = myId ? displayName() : "登入";
     b.className = "btn acctname" + (myId ? " has-menu" : "");
     var open = !!(myId && acctMenuOpen && !editingName);
     $("acctMenu").hidden = !open; b.setAttribute("aria-expanded", String(open));
   }
-  function nameKey(n){ return String(n).trim().toLowerCase(); }
-  function validName(n){
-    n = String(n).trim();
-    if(!n) return "請輸入名稱。";
-    if(n.length > 24) return "名稱最多 24 個字。";
-    if(n.indexOf("/") >= 0) return "名稱不能包含「/」。";
-    if(n==="." || n==="..") return "這個名稱不能使用。";
-    if(n.slice(0,2)==="__") return "名稱不能以 __ 開頭。";
-    return "";
-  }
-  function nameTaken(n){ var k = nameKey(n); return !!(claims && claims[k] && claims[k]!==myId); }
-  function myClaimKey(){
-    if(!claims) return null;
-    var keys = Object.keys(claims);
-    for(var i=0;i<keys.length;i++){ if(claims[keys[i]]===myId) return keys[i]; }
-    return null;
-  }
-  function hasClaim(){ return !!(claims && myId && claims[nameKey(displayName())]===myId); }
-  function showNameMsg(t){ $("nameMsg").textContent = t; $("nameMsg").hidden = false; }
-  function hideNameMsg(){ $("nameMsg").hidden = true; }
-  function needRename(msg, force){
-    if(!dbh || !myId) return;
-    if(editingName){ showNameMsg(msg); return; }
-    if(renamePrompted && !force) return;
-    renamePrompted = true; editingName = true; nameCancel = false; acctMenuOpen = false;
-    renderAcct(); $("nameInput").value = displayName(); showNameMsg(msg);
-    $("nameInput").focus(); $("nameInput").select();
-  }
-  function ensureClaim(){
-    if(!dbh || !myId || claims===null || claiming || !dbh.changeName) return;
-    if(hasClaim()) return;
-    var n = displayName(), err = validName(n);
-    if(err || nameTaken(n)){ needRename(err || "「" + n + "」已有人使用，請換一個名稱。"); return; }
-    claiming = true;
-    dbh.changeName(myId, myClaimKey(), nameKey(n), n).then(function(){
-      claiming = false; scheduleSync();
-    }).catch(function(){
-      claiming = false; needRename("無法登記名稱「" + n + "」，可能剛好被別人使用，請換一個。");
-    });
-  }
   function commitName(){
-    if(claiming) return;
     var v = $("nameInput").value.trim();
-    if(!v || (v===displayName() && (hasClaim() || !dbh.changeName))){ editingName = false; hideNameMsg(); render(); return; }
-    var err = validName(v) || (nameTaken(v) ? "已有人使用「" + v + "」，請換一個名稱。" : "");
-    if(err){ showNameMsg(err); $("nameInput").focus(); return; }
-    if(!dbh.changeName){ state.displayName = v; save(); editingName = false; hideNameMsg(); render(); return; }
-    claiming = true; $("nameInput").disabled = true;
-    dbh.changeName(myId, myClaimKey(), nameKey(v), v).then(function(){
-      claiming = false; $("nameInput").disabled = false;
-      state.displayName = v; save(); editingName = false; hideNameMsg(); render();
-    }).catch(function(){
-      claiming = false; $("nameInput").disabled = false;
-      showNameMsg("無法使用這個名稱（可能剛好被別人用了），請換一個。"); $("nameInput").focus();
-    });
+    if(v){ state.displayName = v.slice(0,24); save(); }
+    editingName = false; render();
   }
 
   function render(){ renderHero(); renderAcct(); renderTabs(); renderForm(); renderCriteria(); renderTiers(); renderList(); renderOthers(); }
@@ -1051,23 +987,19 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
   };
 
   $("exportBtn").onclick = function(){
-    $("io").value = JSON.stringify(state); $("io").select(); $("ioMsg").className = "err ok"; $("ioMsg").textContent = "已產生，請複製全部文字保存。";
+    $("io").value = JSON.stringify(state); $("io").select(); $("ioMsg").textContent = "已產生，請複製全部文字保存。";
   };
   $("importBtn").onclick = function(){
     try{
       var s = JSON.parse($("io").value);
       if(!s || !Array.isArray(s.cats) || !Array.isArray(s.items)) throw 0;
-      state = s; current = "all"; save(); render(); $("ioMsg").className = "err ok"; $("ioMsg").textContent = "匯入完成。";
-    }catch(e){ $("ioMsg").className = "err"; $("ioMsg").textContent = "格式不正確，請貼上先前產生的備份文字。"; }
+      state = s; current = "all"; save(); render(); $("ioMsg").textContent = "匯入完成。";
+    }catch(e){ $("ioMsg").textContent = "格式不正確，請貼上先前產生的備份文字。"; }
   };
 
   $("shareBtn").onclick = function(){
     var c = catById(current); if(!c) return;
     if(!myId){ dbh.signIn().catch(function(){}); return; }
-    if(!c.shared && dbh.changeName && !hasClaim()){
-      var nn = displayName(), er = validName(nn) || (nameTaken(nn) ? "「" + nn + "」已有人使用，請換一個名稱。" : "");
-      if(er){ needRename(er, true); return; }
-    }
     c.shared = !c.shared; state.sync = true; save(); render();
   };
 
@@ -1075,14 +1007,8 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
     var cloud = window.cloud;
     if(!cloud || dbh) return;
     dbh = cloud;
-    if(cloud.watchNames){
-      cloud.watchNames(function(list){
-        claims = {}; list.forEach(function(x){ claims[x.key] = x.uid; });
-        ensureClaim(); renderAcct();
-      }, function(){ claims = claims || {}; });
-    }
     cloud.onUser(function(u){
-      myId = u ? u.uid : null; myName = u ? u.name : ""; adoptName(); ensureClaim();
+      myId = u ? u.uid : null; myName = u ? u.name : ""; adoptName();
       if(myId && state.sync) scheduleSync();
       if(!addingCat) render();
     });
@@ -1147,6 +1073,7 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
     openShare({title:c.name, criteria:c.criteria, owner:myId ? displayName() : "",
       items:items.map(function(i){ return {name:i.name, score:i.score, note:i.note||"", tier:tierFor(tl,i.score)}; })});
   };
+  $("importAllBtn").onclick = importAll;
   $("profileClose").onclick = function(){ $("profileDlg").close(); };
   $("profileDlg").onclick = function(e){ if(e.target===this) this.close(); };
   $("shareClose").onclick = function(){ $("shareDlg").close(); };
@@ -1157,19 +1084,17 @@ button.oowner:hover,button.oowner:focus-visible{color:var(--acc)}
   $("tierBtn").onclick = function(){ tierOpen = !tierOpen; renderTiers(true); };
   $("renameBtn").onclick = function(e){
     e.stopPropagation();
-    acctMenuOpen = false; editingName = true; nameCancel = false; hideNameMsg();
+    acctMenuOpen = false; editingName = true; nameCancel = false;
     $("nameInput").value = displayName(); renderAcct();
     $("nameInput").focus(); $("nameInput").select();
   };
-  $("nameOk").onmousedown = function(e){ e.preventDefault(); };
-  $("nameOk").onclick = commitName;
   $("nameInput").onkeydown = function(e){
-    if(e.key==="Enter"){ commitName(); }
-    else if(e.key==="Escape"){ nameCancel = true; editingName = false; hideNameMsg(); renderAcct(); }
+    if(e.key==="Enter"){ this.blur(); }
+    else if(e.key==="Escape"){ nameCancel = true; editingName = false; renderAcct(); }
   };
   $("nameInput").onblur = function(){
     if(nameCancel){ nameCancel = false; return; }
-    if(editingName && !claiming){ editingName = false; hideNameMsg(); renderAcct(); }
+    if(editingName) commitName();
   };
   $("randBtn").onclick = function(){
     var p = $("pick"); p.hidden = false;
