@@ -940,7 +940,8 @@ html.egg-shaking{overflow-x:hidden}
     if(inc) return acceptReq(inc).then(function(m){ return {ok:true, msg:"對方也寄了請求給你，" + m}; });
     if(dbh.changeName && !hasClaim()) return Promise.resolve({ok:false, msg:"請先設定好用戶名稱（右上角點名稱 → 改名）再加好友。"});
     if(!dbh.sendRequest) return Promise.resolve({ok:false, msg:"網站上的 cloud.js 還是舊版，沒有好友功能。請把新的 cloud.js 上傳到 GitHub，等一兩分鐘後按 Ctrl+F5 重新整理。"});
-    return Promise.resolve().then(function(){ return dbh.sendRequest(myId, u, displayName()); })
+    var slow = new Promise(function(_, rej){ setTimeout(function(){ rej({code:"逾時：10 秒內沒有收到雲端回應，請檢查網路，或到 Firebase 確認規則已發布"}); }, 10000); });
+    return Promise.race([Promise.resolve().then(function(){ return dbh.sendRequest(myId, u, displayName()); }), slow])
       .then(function(){ return {ok:true, msg:"好友請求已送出，等對方接受。"}; })
       .catch(function(e){ return {ok:false, msg:"送出失敗（" + ((e&&e.code)||"error") + "）"}; });
   }
@@ -1069,7 +1070,8 @@ html.egg-shaking{overflow-x:hidden}
     if(!claims){ m.textContent = "名稱清單還在載入，請稍後再試。"; return; }
     if(!u){ m.textContent = "找不到「" + q + "」。請確認用戶名稱完全相同（不分大小寫）。"; return; }
     m.textContent = "處理中…";
-    sendFriendReq(u).then(function(r){ m.textContent = r.msg; if(r.ok) $("friendSearch").value = ""; });
+    sendFriendReq(u).then(function(r){ m.textContent = r.msg; if(r.ok) $("friendSearch").value = ""; })
+      .catch(function(e){ m.textContent = "發生錯誤：" + ((e && (e.code || e.message)) || e); });
   }
   $("friendSend").onclick = doFriendSearch;
   $("friendSearch").onkeydown = function(e){ if(e.key==="Enter") doFriendSearch(); };
@@ -1632,6 +1634,6 @@ html.egg-shaking{overflow-x:hidden}
   render();
 })();
 </script>
-<script type="module" src="cloud.js"></script>
+<script type="module" src="cloud.js?v=18"></script>
 </body>
 </html>
